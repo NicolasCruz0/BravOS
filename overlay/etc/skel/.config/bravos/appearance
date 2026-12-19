@@ -1,0 +1,9 @@
+# BravOS - appearance (Settings > Appearance writes this file)
+THEME=bravos-dark
+WALLPAPER=auto
+ACCENT=
+BAR_POS=bottom
+BAR_STYLE=docked
+BAR_TRANSPARENT=no
+ICONS=papirus
+WIDGETS=yes

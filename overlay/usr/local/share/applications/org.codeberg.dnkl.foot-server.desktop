@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=org.codeberg.dnkl.foot-server
+Exec=true
+NoDisplay=true

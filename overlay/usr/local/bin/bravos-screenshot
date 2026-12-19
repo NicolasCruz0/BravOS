@@ -1,0 +1,30 @@
+#!/bin/sh
+# BravOS - screenshots. Saved in Pictures/Screenshots and copied to the clipboard.
+#   bravos-screenshot full    whole screen            (Print)
+#   bravos-screenshot area    drag to choose an area  (Shift+Print, Super+Shift+S)
+#   bravos-screenshot delay   whole screen in 5 seconds
+#   bravos-screenshot         menu with these options and the recording ones
+. /usr/local/lib/bravos/i18n.sh
+dir=$(xdg-user-dir PICTURES 2>/dev/null)
+{ [ -z "$dir" ] || [ "$dir" = "$HOME" ]; } && dir="$HOME/Pictures"
+dir="$dir/Screenshots"
+mode=$1
+if [ -z "$mode" ]; then
+  rec=$T_REC_START; pgrep -x wf-recorder >/dev/null && rec=$T_REC_STOP
+  choice=$(printf '%s\n' "$T_SHOT_FULL" "$T_SHOT_AREA" "$T_SHOT_DELAY" "$rec" |
+    fuzzel --dmenu --prompt "$T_CAPTURE: " --width 44 --lines 4) || exit 0
+  case $choice in
+    "$T_SHOT_FULL") mode=full ;; "$T_SHOT_AREA") mode=area ;; "$T_SHOT_DELAY") mode=delay ;;
+    "$rec") exec bravos-record ;; *) exit 0 ;;
+  esac
+  sleep 0.4   # let the menu disappear before the picture is taken
+fi
+mkdir -p "$dir"
+f="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
+case $mode in
+  area)  g=$(slurp) || exit 0; grim -g "$g" "$f" ;;
+  delay) sleep 5; grim "$f" ;;
+  *)     grim "$f" ;;
+esac || exit 1
+wl-copy --type image/png < "$f"
+notify-send -a BravOS -i "$f" "$T_SHOT_DONE" "${f##*/}"

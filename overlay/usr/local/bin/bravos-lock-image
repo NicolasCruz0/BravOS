@@ -1,0 +1,30 @@
+#!/usr/bin/python3
+"""BravOS - lock-screen picture: the wallpaper, sized to the screen, with the owl just
+above swaylock's unlock ring. Usage: bravos-lock-image <wallpaper> <background hex>
+Writes ~/.cache/bravos/lock.png"""
+import os, re, subprocess, sys
+from PIL import Image, ImageOps
+
+def screen_size():
+    """Logical size of the first active output (wlr-randr), or 1920x1080."""
+    try:
+        txt = subprocess.run(['wlr-randr'], capture_output=True, text=True, timeout=3).stdout
+        mode = re.search(r'(\d+)x(\d+) px[^\n]*current', txt)
+        scale = re.search(r'Scale:\s*([\d.]+)', txt)
+        s = float(scale.group(1)) if scale else 1.0
+        return int(int(mode.group(1)) / s), int(int(mode.group(2)) / s)
+    except Exception:
+        return 1920, 1080
+
+W, H = screen_size()
+bg = '#' + (sys.argv[2] if len(sys.argv) > 2 else '16171c')
+try:
+    img = ImageOps.fit(Image.open(sys.argv[1]).convert('RGB'), (W, H), Image.LANCZOS)  # same as swaylock "fill"
+except Exception:
+    img = Image.new('RGB', (W, H), bg)
+owl = Image.open('/usr/share/bravos/logo/owl-160.png').convert('RGBA').resize((100, 100), Image.LANCZOS)
+# swaylock's ring: radius 90 px + 10 px line, centred; the owl sits 18 px above it
+img.paste(owl, ((W - 100) // 2, H // 2 - 100 - 18 - 100), owl)
+out = os.path.expanduser('~/.cache/bravos/lock.png')
+os.makedirs(os.path.dirname(out), exist_ok=True)
+img.save(out + '.tmp.png'); os.replace(out + '.tmp.png', out)

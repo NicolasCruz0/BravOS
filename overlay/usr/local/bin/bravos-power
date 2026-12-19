@@ -1,0 +1,12 @@
+#!/bin/sh
+# BravOS - power menu (RF-11)
+. /usr/local/lib/bravos/i18n.sh
+choice=$(printf "%s\n" "$T_LOCK" "$T_SUSPEND" "$T_REBOOT" "$T_POWEROFF" "$T_LOGOUT" \
+  | fuzzel --dmenu --prompt "$T_POWER_PROMPT" --width 28 --lines 5)
+case "$choice" in
+  "$T_LOCK") exec bravos-lock ;;
+  "$T_SUSPEND") bravos-lock & sleep 0.5; systemctl suspend ;;
+  "$T_REBOOT") systemctl reboot ;;
+  "$T_POWEROFF") systemctl poweroff ;;
+  "$T_LOGOUT") labwc --exit ;;
+esac

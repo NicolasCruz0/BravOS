@@ -1,0 +1,11 @@
+#!/bin/sh
+# BravOS - app launcher (RF-26): Linux apps (.deb and Flatpak), web apps installed
+# from Brave, Android apps and system apps, in one searchable list.
+. /usr/local/lib/bravos/i18n.sh
+# Make Flatpak apps visible even if the session did not read /etc/profile.d
+case ":$XDG_DATA_DIRS:" in
+  *flatpak/exports*) ;;
+  *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
+esac
+pkill -x fuzzel 2>/dev/null
+exec fuzzel --prompt "$T_APPS_PROMPT" --lines 12 --width 40

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  
+  <!-- body with ear tufts -->
+  <path d="M128 70 C150 62 172 50 192 20 L196 90 C214 112 218 160 202 194 C186 226 158 238 128 238 C98 238 70 226 54 194 C38 160 42 112 62 88 L64 20 C84 50 106 62 128 70 Z" fill="@ACCENT@"/>
+<!-- face discs -->
+  <circle cx="96" cy="114" r="38" fill="#fff4ea"/>
+  <circle cx="160" cy="114" r="38" fill="#fff4ea"/>
+  <!-- brow: cuts the top of the face discs -->
+  <path d="M50 30 L206 30 L206 76 L128 102 L50 76 Z" fill="@ACCENT@" />
+  <!-- eyes -->
+  <circle cx="96" cy="114" r="21" fill="#1f2228"/>
+  <circle cx="160" cy="114" r="21" fill="#1f2228"/>
+  <circle cx="103" cy="106" r="7" fill="#fff"/>
+  <circle cx="167" cy="106" r="7" fill="#fff"/>
+  <!-- beak -->
+  <path d="M116 138 L140 138 L128 160 Z" fill="#ffc23d"/>
+</svg>

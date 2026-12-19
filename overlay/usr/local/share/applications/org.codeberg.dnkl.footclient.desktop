@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=org.codeberg.dnkl.footclient
+Exec=true
+NoDisplay=true

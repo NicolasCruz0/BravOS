@@ -1,0 +1,16 @@
+# BravOS theme: Catppuccin Mocha
+THEME_NAME="Catppuccin Mocha"
+THEME_MODE=dark
+C_BG=1e1e2e
+C_SURFACE=313244
+C_FG=cdd6f4
+C_MUTED=a6adc8
+C_ACCENT=cba6f7
+C_BORDER=6c7086
+C_RED=f38ba8
+C_GREEN=a6e3a1
+C_YELLOW=f9e2af
+C_BLUE=89b4fa
+C_MAGENTA=f5c2e7
+C_CYAN=94e2d5
+WALLPAPER_DEFAULT=/usr/share/backgrounds/bravos/catppuccin.jpg

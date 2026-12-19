@@ -1,0 +1,16 @@
+# BravOS theme: High contrast
+THEME_NAME="High contrast"
+THEME_MODE=dark
+C_BG=000000
+C_SURFACE=000000
+C_FG=ffffff
+C_MUTED=ffffff
+C_ACCENT=ffd600
+C_BORDER=ffffff
+C_RED=ff6b6b
+C_GREEN=6bff6b
+C_YELLOW=ffff00
+C_BLUE=6bb6ff
+C_MAGENTA=ff6bff
+C_CYAN=6bffff
+WALLPAPER_DEFAULT=/usr/share/backgrounds/bravos/bravos-dark.jpg

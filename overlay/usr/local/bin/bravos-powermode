@@ -1,0 +1,16 @@
+#!/bin/sh
+# BravOS - power mode (RF-39): power saver, balanced or performance.
+. /usr/local/lib/bravos/i18n.sh
+avail=$(powerprofilesctl list 2>/dev/null | sed -n 's/^[* ] *\([a-z-]*\):$/\1/p')
+if [ -z "$avail" ]; then notify-send -a BravOS -i bravos "$T_POWERMODE" "$T_PM_NA"; exit 0; fi
+cur=$(powerprofilesctl get 2>/dev/null)
+label() { case "$1" in power-saver) echo "$T_PM_SAVER";; balanced) echo "$T_PM_BALANCED";; performance) echo "$T_PM_PERF";; esac; }
+items=""; for p in $avail; do m=""; [ "$p" = "$cur" ] && m=" ●"; items="$items$(label "$p")$m
+"; done
+choice=$(printf "%s" "$items" | fuzzel --dmenu --prompt "$T_POWERMODE: " --width 32 --lines 3)
+choice=${choice% ●}
+for p in $avail; do
+  if [ "$choice" = "$(label "$p")" ]; then
+    powerprofilesctl set "$p" && notify-send -a BravOS -i bravos "$T_POWERMODE" "$choice"
+  fi
+done

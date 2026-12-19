@@ -1,0 +1,88 @@
+#!/bin/sh
+# BravOS - screen recording (RF-39): the whole screen, an area, or the screen with the
+# webcam in a corner; with no sound, the microphone or the computer's sound.
+# While recording, a red dot with the time shows in the bar: click it (or Super+Shift+R)
+# to stop. Videos go to the Videos folder.
+#   bravos-record [full|area|cam|stop]   without an argument: menu (or stop if recording)
+. /usr/local/lib/bravos/i18n.sh
+RUN=${XDG_RUNTIME_DIR:-/tmp}
+CFG="$HOME/.config/bravos"; mkdir -p "$CFG"
+
+stop() {
+  pkill -INT -x wf-recorder
+  pkill -f -- '--wayland-app-id=bravos-webcam'
+  i=0; while pgrep -x wf-recorder >/dev/null && [ $i -lt 20 ]; do sleep 0.5; i=$((i+1)); done
+  f=$(cat "$RUN/bravos-rec.file" 2>/dev/null)
+  rm -f "$RUN/bravos-rec.start" "$RUN/bravos-rec.file"
+  notify-send -a BravOS -i bravos "$T_REC_SAVED" "${f##*/}"
+}
+
+if pgrep -x wf-recorder >/dev/null; then stop; exit 0; fi
+[ "$1" = stop ] && exit 0
+
+snd=$(cat "$CFG/rec-sound" 2>/dev/null)
+case $snd in mic) sl=$T_SND_MIC ;; sys) sl=$T_SND_SYS ;; *) snd=none; sl=$T_SND_NONE ;; esac
+mode=$1
+if [ -z "$mode" ]; then
+  choice=$(printf '%s\n' "$T_REC_FULL" "$T_REC_AREA" "$T_REC_CAM" "$T_SOUND_REC: $sl" |
+    fuzzel --dmenu --prompt "$T_CAPTURE: " --width 44 --lines 4) || exit 0
+  case $choice in
+    "$T_REC_FULL") mode=full ;; "$T_REC_AREA") mode=area ;; "$T_REC_CAM") mode=cam ;;
+    "$T_SOUND_REC: "*)
+      case $snd in none) n=mic ;; mic) n=sys ;; *) n=none ;; esac
+      echo "$n" > "$CFG/rec-sound"; exec "$0" ;;
+    *) exit 0 ;;
+  esac
+fi
+
+set --
+if [ "$mode" = area ]; then
+  g=$(slurp) || exit 0
+  set -- -g "$g"
+fi
+case $snd in
+  mic) set -- "$@" --audio ;;                          # default microphone
+  sys) set -- "$@" --audio=@DEFAULT_MONITOR@ ;;        # what the computer is playing
+esac
+
+if [ "$mode" = cam ]; then
+  cam=
+  for d in /dev/video*; do [ -c "$d" ] && { cam=$d; break; }; done
+  if [ -n "$cam" ]; then
+    # Small mirrored webcam window, always on top in the bottom-right corner (rule in rc.xml)
+    sock="$RUN/bravos-webcam.sock"; rm -f "$sock"
+    mpv --wayland-app-id=bravos-webcam --title=Webcam --no-audio --profile=low-latency \
+        --untimed --no-osc --osd-level=0 --vf=hflip --autofit=320x240 --keepaspect-window \
+        --input-ipc-server="$sock" "av://v4l2:$cam" >/dev/null 2>&1 &
+    # Start recording only once the webcam picture is on screen (at most 15 seconds)
+    i=0
+    while [ $i -lt 30 ]; do
+      python3 - "$sock" 2>/dev/null <<'PY' && break
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(2)
+s.connect(sys.argv[1])
+s.sendall(b'{"command": ["get_property", "vo-configured"]}\n')
+for line in s.makefile():
+    msg = json.loads(line)
+    if 'error' in msg:
+        sys.exit(0 if msg.get('data') is True else 1)
+sys.exit(1)
+PY
+      sleep 0.5; i=$((i + 1))
+    done
+  else
+    notify-send -a BravOS -i bravos "$T_NO_CAM"
+  fi
+fi
+
+dir=$(xdg-user-dir VIDEOS 2>/dev/null)
+{ [ -z "$dir" ] || [ "$dir" = "$HOME" ]; } && dir="$HOME/Videos"
+mkdir -p "$dir"
+f="$dir/recording-$(date +%Y%m%d-%H%M%S).mp4"
+notify-send -a BravOS -i bravos -t 2500 "$T_REC_STARTED"
+sleep 3   # let the notification disappear before recording starts
+echo "$f" > "$RUN/bravos-rec.file"
+date +%s > "$RUN/bravos-rec.start"
+setsid wf-recorder "$@" -c libx264 -p preset=veryfast -p crf=26 -x yuv420p -f "$f" \
+  >/dev/null 2>&1 < /dev/null &

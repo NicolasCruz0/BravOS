@@ -1,0 +1,140 @@
+# BravOS - paquetes del sistema (Ubuntu 24.04 noble)
+# Núcleo y arranque en vivo
+linux-image-generic
+casper
+initramfs-tools
+grub-efi-amd64-signed
+shim-signed
+grub-pc-bin
+# Sistema base
+sudo
+locales
+# Languages: English by default; es, fr, de, pt, it from Settings > Language
+language-pack-en
+language-pack-gnome-en
+language-pack-es
+language-pack-gnome-es
+language-pack-fr
+language-pack-gnome-fr
+language-pack-de
+language-pack-gnome-de
+language-pack-pt
+language-pack-gnome-pt
+language-pack-it
+language-pack-gnome-it
+gettext-base
+xdg-user-dirs
+tzdata
+systemd-timesyncd
+keyboard-configuration
+console-setup
+dbus-user-session
+libpam-systemd
+ca-certificates
+curl
+gnupg
+# Escritorio (sustituye a Ash de ChromeOS)
+labwc
+waybar
+fuzzel
+mako-notifier
+libnotify-bin
+swaybg
+swaylock
+swayidle
+xwayland
+policykit-1-gnome
+adwaita-icon-theme
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-font-awesome
+grim
+wlr-randr
+wdisplays
+wtype
+wlrctl
+# Red (sustituye a shill)
+network-manager
+network-manager-gnome
+network-manager-openvpn-gnome
+wireguard-tools
+wpasupplicant
+# Bluetooth
+bluez
+blueman
+# Audio (sustituye a CRAS)
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+libspa-0.2-bluetooth
+# Energía y pantalla (sustituye a powerd)
+upower
+brightnessctl
+# Aplicaciones: tienda (Flathub + Ubuntu), Flatpak y terminal (RF-23 a RF-27)
+gnome-software
+gnome-software-plugin-flatpak
+packagekit
+appstream
+flatpak
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+xdg-utils
+foot
+pkexec
+# Apps and system tools (option C: light desktop + GNOME apps)
+nautilus
+gvfs-backends
+gnome-disk-utility
+eog
+celluloid
+gnome-text-editor
+gnome-calculator
+file-roller
+evince
+system-config-printer
+gnome-system-monitor
+fwupd
+gnome-firmware
+deja-dup
+# Personalization and monitoring (RF-44 to RF-50)
+neofetch
+# Screenshots (area, clipboard) and the webcam window while recording
+slurp
+wl-clipboard
+mpv
+# Desktop widgets and calendar (bravos-widgets)
+gir1.2-gtklayershell-0.1
+plymouth
+plymouth-label
+btop
+papirus-icon-theme
+fonts-jetbrains-mono
+python3-pil
+# Comfort and accessibility
+wlsunset
+wf-recorder
+power-profiles-daemon
+wvkbd
+gnome-themes-extra
+dconf-gsettings-backend
+gsettings-desktop-schemas
+# Disk installer (Calamares) and boot loaders for installed systems
+calamares
+cryptsetup
+cryptsetup-initramfs
+qtwayland5
+grub-efi-amd64
+grub2-common
+efibootmgr
+os-prober
+dosfstools
+rsync
+squashfs-tools
+jq
+# Impresión, seguridad y actualizaciones
+cups
+ufw
+apparmor
+unattended-upgrades

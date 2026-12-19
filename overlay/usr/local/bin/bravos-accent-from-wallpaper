@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""BravOS - prints the most representative vivid colour of an image (hex, no #),
+used as accent colour: like the 'colours from wallpaper' tools many Linux users love."""
+import sys, colorsys, warnings
+warnings.simplefilter('ignore')
+from PIL import Image
+img = Image.open(sys.argv[1]).convert('RGB').resize((96, 54))
+pixels = list(img.getdata())
+buckets = {}
+for r, g, b in pixels:
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    if s < 0.12 or v < 0.20:
+        continue                      # ignore greys and very dark pixels
+    w = (s * v) ** 4                  # vivid pixels weigh much more than large dull areas
+    k = int(h * 24)
+    n, sr, sg, sb, sw = buckets.get(k, (0, 0, 0, 0, 0))
+    buckets[k] = (n + 1, sr + r * w, sg + g * w, sb + b * w, sw + w)
+if not buckets:
+    sys.exit(1)
+k = max(buckets, key=lambda k: buckets[k][4])
+n, sr, sg, sb, sw = buckets[k]
+r, g, b = sr / sw, sg / sw, sb / sw
+h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+r, g, b = colorsys.hsv_to_rgb(h, max(s, 0.40), max(v, 0.85))   # make it readable as accent
+print('%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255)))

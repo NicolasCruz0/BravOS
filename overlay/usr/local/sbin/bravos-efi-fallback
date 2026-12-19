@@ -1,0 +1,15 @@
+#!/bin/sh
+# BravOS - UEFI fallback path (EFI/BOOT/BOOTX64.EFI) so the disk also boots on
+# computers that forget their boot entries. Keeps Secure Boot (shim) when present.
+E=/boot/efi/EFI
+[ -d "$E/ubuntu" ] || exit 0
+mkdir -p "$E/BOOT"
+if [ -f "$E/ubuntu/shimx64.efi" ]; then
+  cp "$E/ubuntu/shimx64.efi" "$E/BOOT/BOOTX64.EFI"
+  cp "$E/ubuntu/grubx64.efi" "$E/BOOT/grubx64.efi"
+  [ -f "$E/ubuntu/mmx64.efi" ] && cp "$E/ubuntu/mmx64.efi" "$E/BOOT/mmx64.efi"
+elif [ -f "$E/ubuntu/grubx64.efi" ]; then
+  cp "$E/ubuntu/grubx64.efi" "$E/BOOT/BOOTX64.EFI"
+fi
+[ -f "$E/ubuntu/grub.cfg" ] && cp "$E/ubuntu/grub.cfg" "$E/BOOT/grub.cfg"
+exit 0

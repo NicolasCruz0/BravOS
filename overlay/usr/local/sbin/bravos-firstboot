@@ -1,0 +1,28 @@
+#!/bin/sh
+# BravOS - tareas del primer arranque con Internet:
+#  1. Añade Flathub como origen de apps Linux (RF-23)
+#  2. Instala Brave desde su repositorio oficial (RF-01)
+# Después, ambos se actualizan solos (unattended-upgrades y bravos-flatpak-update.timer).
+set -e
+. /usr/local/lib/bravos/fetch-key.sh
+
+for i in $(seq 1 30); do
+  curl -fsS --proto '=https' --tlsv1.2 --max-time 10 -o /dev/null https://dl.flathub.org/ && break
+  sleep 10
+done
+
+flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+if [ ! -x /usr/bin/brave-browser ]; then
+  KEY=/usr/share/keyrings/brave-browser-archive-keyring.gpg
+  LIST=/etc/apt/sources.list.d/brave-browser-release.list
+  bravos_fetch_key brave https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg "$KEY"
+  echo "deb [signed-by=$KEY] https://brave-browser-apt-release.s3.brave.com/ stable main" > "$LIST"
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y brave-browser
+fi
+
+# The image ships without package lists (−60 MB): fetch them once there is Internet
+ls /var/lib/apt/lists/*_Packages >/dev/null 2>&1 || apt-get update || true
+
+touch /var/lib/bravos-firstboot.done

@@ -1,0 +1,32 @@
+#!/bin/sh
+# BravOS - Settings › Assistant (RF-56): Claude API key, model, Antigravity CLI.
+. /usr/local/lib/bravos/i18n.sh
+CFG="$HOME/.config/bravos"; mkdir -p "$CFG"; chmod 700 "$CFG"
+KEY="$CFG/assistant.key"; CONF="$CFG/assistant.conf"
+
+menu() { n=$(cat); printf "%s\n" "$n" | fuzzel --dmenu --prompt "$1 " --width 52 --lines "$(printf "%s\n" "$n" | wc -l)"; }
+model=$(sed -n 's/^MODEL=//p' "$CONF" 2>/dev/null); [ -n "$model" ] || model=claude-sonnet-5-5
+del_item=""; [ -s "$KEY" ] && del_item="$T_AS_KEY_DEL"
+agy_item="$T_AS_AGY"; command -v agy >/dev/null 2>&1 || [ -x "$HOME/.local/bin/agy" ] && agy_item="$T_AS_AGY ✓"
+
+choice=$(printf "%s\n" "$T_AS_OPEN" "$T_AS_KEY" ${del_item:+"$del_item"} "$T_AS_MODEL: $model" "$agy_item" | menu "$T_ASSISTANT:")
+case "$choice" in
+  "$T_AS_OPEN") exec bravos-assistant ;;
+  "$T_AS_KEY")
+    k=$(printf "" | fuzzel --dmenu --password --prompt "$T_AS_KEY: " --width 60 --lines 0) || exit 0
+    k=$(printf "%s" "$k" | tr -d ' \n\r\t')
+    # only a plausible Anthropic key is stored, readable by the user alone
+    case "$k" in sk-ant-*) ;; *) exit 0 ;; esac
+    umask 077; printf "%s\n" "$k" > "$KEY"; chmod 600 "$KEY"
+    notify-send -i bravos "$T_ASSISTANT" "$T_AS_KEY_SAVED" ;;
+  "$T_AS_KEY_DEL") shred -u "$KEY" 2>/dev/null || rm -f "$KEY" ;;
+  "$T_AS_MODEL: "*)
+    m=$(printf "%s\n" claude-sonnet-5-5 claude-opus-5-5 claude-haiku-5-5 | menu "$T_AS_MODEL:") || exit 0
+    [ -n "$m" ] && { grep -v '^MODEL=' "$CONF" 2>/dev/null > "$CONF.new"; echo "MODEL=$m" >> "$CONF.new"; mv "$CONF.new" "$CONF"; } ;;
+  "$T_AS_AGY ✓") exec foot -e sh -c 'PATH="$HOME/.local/bin:$PATH"; agy; exec bash' ;;
+  "$T_AS_AGY")
+    ok=$(printf "%s\n%s\n" "$T_AS_NO" "$T_AS_YES" | menu "$T_AS_AGY_WARN") || exit 0
+    [ "$ok" = "$T_AS_YES" ] || exit 0
+    # Google's official installer (puts agy in ~/.local/bin); shown in a terminal so you see what it does
+    exec foot -e sh -c 'curl --proto "=https" --tlsv1.2 -fsSL https://antigravity.google/cli/install.sh | bash && PATH="$HOME/.local/bin:$PATH" agy; exec bash' ;;
+esac

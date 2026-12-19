@@ -1,0 +1,46 @@
+#!/bin/sh
+# BravOS - runs inside the newly installed system (Calamares, before the boot loader).
+u=$(getent passwd 1000 | cut -d: -f1)
+
+# Nothing of the live USB is needed any more
+rm -f /usr/share/applications/bravos-install.desktop /usr/local/share/applications/bravos-install.desktop
+rm -f /usr/local/share/applications/calamares.desktop
+rm -f /etc/initramfs-tools/scripts/casper-premount/30bravos_reset /etc/casper.conf
+rm -rf /etc/calamares
+
+# Boot menu with the owl (shown on dual boot, or pressing Esc while starting).
+# Calamares only writes its GRUB defaults when /etc/default/grub does not exist,
+# and on Ubuntu it always does, so the settings go in grub.d (always read by update-grub).
+mkdir -p /boot/grub/themes /etc/default/grub.d
+cp -R /usr/share/grub/themes/bravos /boot/grub/themes/
+printf 'GRUB_THEME=/boot/grub/themes/bravos/theme.txt\nGRUB_TERMINAL_OUTPUT=gfxterm\nGRUB_GFXMODE=auto\n' \
+  > /etc/default/grub.d/bravos.cfg
+
+# Encrypted system: GRUB asks for the password once; the initramfs then opens the disk
+# with the key file that Calamares adds (luksbootkeyfile). Ubuntu's cryptsetup skips
+# root volumes with a key file unless they are allowed and marked for the initramfs.
+if grep -q '^[^#].*[[:space:]]luks' /etc/crypttab 2>/dev/null; then
+  grep -q '^KEYFILE_PATTERN=' /etc/cryptsetup-initramfs/conf-hook ||
+    echo 'KEYFILE_PATTERN="/crypto_keyfile.bin"' >> /etc/cryptsetup-initramfs/conf-hook
+  grep -q '^UMASK=' /etc/initramfs-tools/initramfs.conf || echo 'UMASK=0077' >> /etc/initramfs-tools/initramfs.conf
+  sed -i '/^[^#]/{/initramfs/!s/[[:space:]]luks\([[:space:]]*\)$/ luks,initramfs\1/}' /etc/crypttab
+fi
+
+if [ -n "$u" ]; then
+  # Start the session of the installed user and ask for the password at startup
+  sed -i "s/--autologin [^ ]*/--autologin $u/" /etc/systemd/system/getty@tty1.service.d/autologin.conf
+  h=$(getent passwd "$u" | cut -d: -f6)
+  mkdir -p "$h/.config/bravos" "$h/.config/labwc"
+  touch "$h/.config/bravos/lock-at-login" "$h/.config/bravos/has-password"
+  # Language and keyboard chosen in the installer
+  LANG=""; [ -f /etc/default/locale ] && . /etc/default/locale
+  if [ -n "$LANG" ]; then
+    printf 'LANG=%s\nLANGUAGE=%s:%s\n' "$LANG" "${LANG%%.*}" "${LANG%%_*}" > "$h/.config/bravos/locale"
+  fi
+  XKBLAYOUT=""; [ -f /etc/default/keyboard ] && . /etc/default/keyboard
+  if [ -n "$XKBLAYOUT" ] && [ -f "$h/.config/labwc/environment" ]; then
+    sed -i "s/^XKB_DEFAULT_LAYOUT=.*/XKB_DEFAULT_LAYOUT=${XKBLAYOUT%%,*}/" "$h/.config/labwc/environment"
+  fi
+  chown -R "$u:$u" "$h/.config"
+fi
+exit 0

@@ -1,0 +1,17 @@
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read            # the workflow only reads the code
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      # Pin third-party actions to a full commit SHA once the repository exists
+      # (Dependabot, configured in .github/dependabot.yml, keeps the pin up to date).
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck libxml2-utils
+      - run: tools/ci/check.sh

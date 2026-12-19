@@ -1,0 +1,402 @@
+#!/usr/bin/python3
+"""BravOS widgets (RF-52): clock, calendar and performance on the desktop, and the
+calendar that opens when the time in the bar is clicked.
+
+  bravos-widgets desktop    clock + calendar + CPU/RAM/disk/temperature, below the windows
+  bravos-widgets calendar   calendar popup next to the bar (a second call closes it)
+
+Colours come from the theme chosen in Settings > Appearance. Cheap on purpose: the
+clock wakes up once a minute and the performance card reads /proc every 2 seconds."""
+import locale
+import os
+import re
+import signal
+import sys
+import time
+
+import gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GtkLayerShell', '0.1')
+from gi.repository import GLib, Gtk, Gdk, GtkLayerShell  # noqa: E402
+
+locale.setlocale(locale.LC_ALL, '')
+HOME = os.path.expanduser('~')
+CFG = os.path.join(HOME, '.config/bravos')
+RUN = os.environ.get('XDG_RUNTIME_DIR', '/tmp')
+
+
+def read_vars(path):
+    """KEY=VALUE lines of a shell file, without running it."""
+    out = {}
+    try:
+        for line in open(path, encoding='utf-8'):
+            m = re.match(r'\s*([A-Z_][A-Z0-9_]*)=(.*)', line)
+            if m:
+                out[m.group(1)] = m.group(2).strip().strip('"\'')
+    except OSError:
+        pass
+    return out
+
+
+def texts():
+    """Interface texts in the session language (T_* from i18n.sh)."""
+    lang = os.environ.get('LANG', 'en')
+    t = {'T_PERF': 'Performance', 'T_DISK': 'Disk', 'T_TEMP': 'Temperature', 'T_TODAY': 'Today'}
+    try:
+        import subprocess
+        res = subprocess.run(['sh', '-c', '. /usr/local/lib/bravos/i18n.sh; '
+                              'printf "%s\\n" "$T_PERF" "$T_DISK" "$T_TEMP" "$T_TODAY"'],
+                             capture_output=True, text=True, timeout=3,
+                             env=dict(os.environ, LANG=lang))
+        vals = res.stdout.splitlines()
+        if len(vals) == 4 and all(vals):
+            t = dict(zip(['T_PERF', 'T_DISK', 'T_TEMP', 'T_TODAY'], vals))
+    except Exception:
+        pass
+    return t
+
+
+def theme():
+    app = read_vars(os.path.join(CFG, 'appearance'))
+    name = app.get('THEME', 'bravos-dark')
+    if not re.fullmatch(r'[a-z0-9-]+', name):
+        name = 'bravos-dark'
+    if os.path.exists(os.path.join(CFG, 'contrast')):
+        name = 'high-contrast'
+    th = read_vars('/usr/share/bravos/themes/%s.theme' % name) or \
+        read_vars('/usr/share/bravos/themes/bravos-dark.theme')
+    accent = app.get('ACCENT', '')
+    if re.fullmatch(r'[0-9a-fA-F]{6}', accent) and name != 'high-contrast':
+        th['C_ACCENT'] = accent
+    th['BAR_POS'] = 'top' if app.get('BAR_POS') == 'top' else 'bottom'
+    th['BIG'] = os.path.exists(os.path.join(CFG, 'bigtext'))
+    return th
+
+
+def css(th):
+    k = 1.35 if th['BIG'] else 1.0
+    def px(n):
+        return '%dpx' % round(n * k)
+    c = {x: '#' + th.get(x, '888888') for x in ('C_BG', 'C_SURFACE', 'C_FG', 'C_MUTED', 'C_ACCENT', 'C_BORDER')}
+    return f"""
+    window {{ background: transparent; }}
+    .card {{ background-color: alpha({c['C_SURFACE']}, 0.88); border: 1px solid alpha({c['C_BORDER']}, 0.9);
+             border-radius: 16px; padding: 14px 18px; }}
+    .popup {{ background-color: {c['C_SURFACE']}; }}
+    .card, .card label {{ color: {c['C_FG']}; }}
+    .time {{ font-size: {px(54)}; font-weight: 700; }}
+    .date {{ font-size: {px(15)}; color: {c['C_MUTED']}; }}
+    .title {{ font-size: {px(13)}; font-weight: 700; color: {c['C_MUTED']}; }}
+    .metric {{ font-size: {px(13)}; }}
+    .value {{ font-size: {px(13)}; font-weight: 700; }}
+    levelbar block.filled {{ background-color: {c['C_ACCENT']}; border-radius: 3px; }}
+    levelbar block.empty {{ background-color: alpha({c['C_FG']}, 0.12); border-radius: 3px; }}
+    levelbar trough {{ min-height: 6px; }}
+    calendar {{ background: transparent; color: {c['C_FG']}; font-size: {px(13)}; border: none; padding: 2px; }}
+    calendar.header {{ color: {c['C_FG']}; }}
+    calendar:selected {{ background-color: {c['C_ACCENT']}; color: #{th.get('C_BG', '000000')}; border-radius: 8px; }}
+    calendar.button {{ color: {c['C_MUTED']}; }}
+    calendar:indeterminate {{ color: alpha({c['C_FG']}, 0.35); }}
+    button {{ background: alpha({c['C_ACCENT']}, 0.18); color: {c['C_FG']}; border: none; border-radius: 10px; }}
+    """
+
+
+def apply_css(th):
+    prov = Gtk.CssProvider()
+    prov.load_from_data(css(th).encode())
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+
+def layer_window(layer, anchors, margins, keyboard=False):
+    win = Gtk.Window()
+    vis = win.get_screen().get_rgba_visual()
+    if vis:
+        win.set_visual(vis)
+    win.set_app_paintable(True)
+    GtkLayerShell.init_for_window(win)
+    GtkLayerShell.set_layer(win, layer)
+    GtkLayerShell.set_namespace(win, 'bravos-widgets')
+    for edge in anchors:
+        GtkLayerShell.set_anchor(win, edge, True)
+    for edge, value in margins.items():
+        GtkLayerShell.set_margin(win, edge, value)
+    GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND if keyboard
+                                    else GtkLayerShell.KeyboardMode.NONE)
+    return win
+
+
+def card(*children, spacing=6):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+    box.get_style_context().add_class('card')
+    for ch in children:
+        box.pack_start(ch, False, False, 0)
+    return box
+
+
+def label(text='', cls=None, xalign=0.0):
+    lb = Gtk.Label(label=text, xalign=xalign)
+    if cls:
+        lb.get_style_context().add_class(cls)
+    return lb
+
+
+def today_date():
+    s = time.strftime('%A, %d %B')
+    return s[:1].upper() + s[1:]
+
+
+# ---------- performance readings (plain /proc and /sys, no extra packages) ----------
+
+class Perf:
+    def __init__(self):
+        self.prev = self._cpu_times()
+        self.history = [0.0] * 60
+
+    @staticmethod
+    def _cpu_times():
+        with open('/proc/stat') as f:
+            v = [int(x) for x in f.readline().split()[1:]]
+        idle = v[3] + (v[4] if len(v) > 4 else 0)
+        return idle, sum(v)
+
+    def cpu(self):
+        idle, total = self._cpu_times()
+        d_idle, d_total = idle - self.prev[0], total - self.prev[1]
+        self.prev = (idle, total)
+        pct = 0.0 if d_total <= 0 else 100.0 * (1 - d_idle / d_total)
+        self.history = self.history[1:] + [pct]
+        return pct
+
+    @staticmethod
+    def mem():
+        info = {}
+        with open('/proc/meminfo') as f:
+            for line in f:
+                k, v = line.split(':', 1)
+                info[k] = int(v.split()[0])
+        total = info.get('MemTotal', 1)
+        used = total - info.get('MemAvailable', total)
+        return used / 1048576, total / 1048576
+
+    @staticmethod
+    def disk():
+        st = os.statvfs('/')
+        total = st.f_blocks * st.f_frsize
+        free = st.f_bavail * st.f_frsize
+        return (total - free) / 1e9, total / 1e9
+
+    @staticmethod
+    def temp():
+        """Hottest CPU/package sensor in °C, or None (virtual machines have none)."""
+        best = None
+        base = '/sys/class/hwmon'
+        try:
+            for hw in os.listdir(base):
+                name = open(os.path.join(base, hw, 'name')).read().strip()
+                if name not in ('coretemp', 'k10temp', 'zenpower', 'acpitz', 'cpu_thermal'):
+                    continue
+                for f in os.listdir(os.path.join(base, hw)):
+                    if f.startswith('temp') and f.endswith('_input'):
+                        v = int(open(os.path.join(base, hw, f)).read()) / 1000
+                        best = v if best is None else max(best, v)
+        except OSError:
+            pass
+        return best
+
+
+def metric_row(name):
+    top = Gtk.Box(spacing=8)
+    n = label(name, 'metric')
+    v = label('', 'value', 1.0)
+    top.pack_start(n, True, True, 0)
+    top.pack_end(v, False, False, 0)
+    bar = Gtk.LevelBar(min_value=0, max_value=1)
+    bar.remove_offset_value(Gtk.LEVEL_BAR_OFFSET_LOW)
+    bar.remove_offset_value(Gtk.LEVEL_BAR_OFFSET_HIGH)
+    bar.remove_offset_value(Gtk.LEVEL_BAR_OFFSET_FULL)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+    box.pack_start(top, False, False, 0)
+    box.pack_start(bar, False, False, 0)
+    return box, v, bar
+
+
+WIDGETS_PID = os.path.join(RUN, 'bravos-widgets.pid')
+
+
+def signal_desktop(sig):
+    """Hide (SIGUSR1) or show again (SIGUSR2) the desktop widgets, if they are running."""
+    try:
+        pid = int(open(WIDGETS_PID).read())
+        if b'bravos-widgets' in open('/proc/%d/cmdline' % pid, 'rb').read():
+            os.kill(pid, sig)
+    except (OSError, ValueError):
+        pass
+
+
+def desktop():
+    th = theme()
+    apply_css(th)
+    t = texts()
+    gap = 18
+    bar_space = 56 if th['BIG'] else 44
+    margins = {GtkLayerShell.Edge.RIGHT: gap,
+               GtkLayerShell.Edge.TOP: gap + (bar_space if th['BAR_POS'] == 'top' else 0)}
+    win = layer_window(GtkLayerShell.Layer.BOTTOM, [GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.RIGHT], margins)
+    width = 300 if not th['BIG'] else 380
+
+    # Clock
+    t_time, t_date = label('', 'time'), label('', 'date')
+    clock = card(t_time, t_date, spacing=0)
+
+    # Calendar
+    cal = Gtk.Calendar()
+    cal.set_display_options(Gtk.CalendarDisplayOptions.SHOW_HEADING | Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES)
+    calc = card(cal)
+
+    # Performance
+    perf = Perf()
+    graph = Gtk.DrawingArea()
+    graph.set_size_request(-1, 46)
+    accent = th.get('C_ACCENT', '4a90d9')
+    rgb = tuple(int(accent[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+    def draw(widget, cr):
+        w, h = widget.get_allocated_width(), widget.get_allocated_height()
+        n = len(perf.history)
+        cr.set_source_rgba(*rgb, 0.25)
+        cr.move_to(0, h)
+        for i, v in enumerate(perf.history):
+            cr.line_to(i * w / (n - 1), h - v / 100 * (h - 2))
+        cr.line_to(w, h)
+        cr.close_path()
+        cr.fill_preserve()
+        cr.new_path()
+        cr.set_source_rgba(*rgb, 1)
+        cr.set_line_width(1.6)
+        for i, v in enumerate(perf.history):
+            cr.line_to(i * w / (n - 1), h - v / 100 * (h - 2))
+        cr.stroke()
+        return False
+    graph.connect('draw', draw)
+
+    cpu_box, cpu_v, cpu_bar = metric_row('CPU')
+    ram_box, ram_v, ram_bar = metric_row('RAM')
+    dsk_box, dsk_v, dsk_bar = metric_row(t['T_DISK'])
+    tmp_box, tmp_v, tmp_bar = metric_row(t['T_TEMP'])
+    perfc = card(label(t['T_PERF'].upper(), 'title'), graph, cpu_box, ram_box, dsk_box, tmp_box)
+
+    col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    col.set_size_request(width, -1)
+    for c in (clock, calc, perfc):
+        col.pack_start(c, False, False, 0)
+    win.add(col)
+
+    def tick_clock():
+        t_time.set_text(time.strftime('%H:%M'))
+        t_date.set_text(today_date())
+        y, m, d = time.localtime()[:3]
+        cal.select_month(m - 1, y)
+        cal.select_day(d)
+        # wake up again at the start of the next minute
+        GLib.timeout_add_seconds(60 - time.localtime().tm_sec, tick_clock)
+        return False
+
+    def tick_perf():
+        c = perf.cpu()
+        cpu_v.set_text('%d %%' % round(c))
+        cpu_bar.set_value(c / 100)
+        used, total = perf.mem()
+        ram_v.set_text('%.1f / %.1f GB' % (used, total))
+        ram_bar.set_value(used / total if total else 0)
+        dused, dtotal = perf.disk()
+        dsk_v.set_text('%.0f / %.0f GB' % (dused, dtotal) if dtotal >= 10 else '%.1f / %.1f GB' % (dused, dtotal))
+        dsk_bar.set_value(dused / dtotal if dtotal else 0)
+        tc = perf.temp()
+        tmp_box.set_visible(tc is not None)
+        if tc is not None:
+            tmp_v.set_text('%d °C' % round(tc))
+            tmp_bar.set_value(min(tc / 100, 1))
+        graph.queue_draw()
+        return True
+
+    def show_again():
+        win.show_all()
+        tmp_box.set_visible(perf.temp() is not None)
+        return True
+    # Only one calendar on screen: the bar's calendar hides the widgets while it is open
+    open(WIDGETS_PID, 'w').write(str(os.getpid()))
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, lambda: win.hide() or True)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR2, show_again)
+
+    show_again()
+    tick_clock()
+    tick_perf()
+    GLib.timeout_add_seconds(2, tick_perf)
+
+
+def calendar_popup():
+    pidfile = os.path.join(RUN, 'bravos-calendar.pid')
+    try:                                   # second click on the time: close it
+        pid = int(open(pidfile).read())
+        if open('/proc/%d/cmdline' % pid, 'rb').read().find(b'bravos-widgets') >= 0:
+            os.kill(pid, signal.SIGTERM)
+            return False
+    except (OSError, ValueError):
+        pass
+    open(pidfile, 'w').write(str(os.getpid()))
+
+    th = theme()
+    apply_css(th)
+    t = texts()
+    edge = GtkLayerShell.Edge.TOP if th['BAR_POS'] == 'top' else GtkLayerShell.Edge.BOTTOM
+    bar_space = 56 if th['BIG'] else 44
+    win = layer_window(GtkLayerShell.Layer.OVERLAY, [edge, GtkLayerShell.Edge.RIGHT],
+                       {edge: bar_space + 6, GtkLayerShell.Edge.RIGHT: 90}, keyboard=True)
+    title = label(today_date(), 'date')
+    cal = Gtk.Calendar()
+    btn = Gtk.Button(label=t['T_TODAY'])
+
+    def go_today(*_):
+        y, m, d = time.localtime()[:3]
+        cal.select_month(m - 1, y)
+        cal.select_day(d)
+    btn.connect('clicked', go_today)
+    box = card(title, cal, btn, spacing=8)
+    box.get_style_context().add_class('popup')
+    box.set_size_request(300 if not th['BIG'] else 380, -1)
+    win.add(box)
+
+    def close(*_):
+        try:
+            os.remove(pidfile)
+        except OSError:
+            pass
+        signal_desktop(signal.SIGUSR2)          # bring the desktop widgets back
+        Gtk.main_quit()
+    win.connect('key-press-event', lambda w, e: close() if e.keyval == Gdk.KEY_Escape else False)
+    win.connect('focus-out-event', close)
+    win.connect('destroy', close)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, close)
+    signal_desktop(signal.SIGUSR1)              # one calendar at a time
+    win.show_all()
+    go_today()
+    return True
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'desktop'
+    if mode == 'calendar':
+        if not calendar_popup():
+            return
+    elif mode == 'desktop':
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, Gtk.main_quit)
+        desktop()
+    else:
+        print(__doc__)
+        return
+    Gtk.main()
+
+
+if __name__ == '__main__':
+    main()

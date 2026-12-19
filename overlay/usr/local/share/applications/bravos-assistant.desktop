@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=BravOS Assistant
+Name[es]=Asistente de BravOS
+Name[fr]=Assistant BravOS
+Name[de]=BravOS-Assistent
+Name[pt]=Assistente do BravOS
+Name[it]=Assistente di BravOS
+Comment=Claude sees the screen and uses the computer for you (Super+Space)
+Comment[es]=Claude mira la pantalla y usa el ordenador por ti (Super+Espacio)
+Exec=bravos-assistant
+Icon=bravos
+Categories=Utility;
+Keywords=AI;Claude;assistant;agent;skydive;

@@ -1,0 +1,14 @@
+[Unit]
+Description=BravOS: primer arranque (Flathub y Brave)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/bravos-firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bravos-firstboot
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

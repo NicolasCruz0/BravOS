@@ -1,0 +1,90 @@
+#!/bin/sh
+# BravOS - Settings (RF-15): every system setting in one place, with submenus (›).
+. /usr/local/lib/bravos/i18n.sh
+CFG="$HOME/.config/bravos"; mkdir -p "$CFG"
+
+menu() { # $1 prompt, then items on stdin
+  n=$(cat); lines=$(printf "%s\n" "$n" | wc -l); [ "$lines" -gt 14 ] && lines=14
+  printf "%s\n" "$n" | fuzzel --dmenu --prompt "$1 " --width 44 --lines "$lines"
+}
+state() { [ "$1" = on ] && echo "$T_STATE_ON" || echo "$T_STATE_OFF"; }
+is_live() { grep -qw "boot=casper" /proc/cmdline; }
+
+dnd_state=off; makoctl mode 2>/dev/null | grep -qx do-not-disturb && dnd_state=on
+rec_item="$T_CAPTURE ›"; pgrep -x wf-recorder >/dev/null && rec_item="$T_REC_STOP"
+install_item=""; is_live && install_item="$T_INSTALL"
+
+choice=$(printf "%s\n" \
+  "$T_APPSTORE" "$T_FILES" "$T_TERMINAL" "$T_ANDROID" \
+  "$T_WIFI" "$T_NETADV" "$T_BT" "$T_SOUND" \
+  "$T_ASSISTANT ›" "$T_APPEARANCE ›" "$T_DISPLAY ›" "$T_DND: $(state $dnd_state)" "$T_POWERMODE ›" "$rec_item" "$T_ACCESS ›" \
+  "$T_LANGUAGE" "$T_KEYBOARD" "$T_TIMEZONE" "$T_USERS ›" "$T_SYSMON" "$T_SYSTEM ›" "$T_BRAVE_SETTINGS" \
+  ${install_item:+"$install_item"} \
+  | menu "$T_SETTINGS")
+
+case "$choice" in
+  "$T_APPSTORE") exec gnome-software ;;
+  "$T_FILES") exec nautilus --new-window ;;
+  "$T_TERMINAL") exec foot ;;
+  "$T_ANDROID") exec bravos-android ;;
+  "$T_WIFI") exec bravos-wifi ;;
+  "$T_NETADV") exec nm-connection-editor ;;
+  "$T_BT") exec blueman-manager ;;
+  "$T_SOUND") exec pavucontrol ;;
+  "$T_ASSISTANT ›") exec bravos-assistant-settings ;;
+  "$T_APPEARANCE ›") exec bravos-appearance ;;
+  "$T_SYSMON") exec gnome-system-monitor ;;
+  "$T_DND: "*) exec bravos-dnd ;;
+  "$T_POWERMODE ›") exec bravos-powermode ;;
+  "$T_CAPTURE ›") exec bravos-screenshot ;;
+  "$T_REC_STOP") exec bravos-record stop ;;
+  "$T_ACCESS ›") exec bravos-a11y ;;
+  "$T_LANGUAGE") exec bravos-language ;;
+  "$T_KEYBOARD") exec bravos-keyboard ;;
+  "$T_TIMEZONE") exec bravos-timezone ;;
+  "$T_BRAVE_SETTINGS") exec bravos-browser --new-window brave://settings ;;
+  "$T_INSTALL") exec bravos-install ;;
+
+  "$T_DISPLAY ›")
+    night=off; [ -f "$CFG/nightlight" ] && night=on
+    sub=$(printf "%s\n" "$T_DISPLAYS" "$T_BRIGHT_UP" "$T_BRIGHT_DOWN" "$T_NIGHT: $(state $night)" | menu "$T_DISPLAY:")
+    case "$sub" in
+      "$T_DISPLAYS") exec bravos-displays ;;
+      "$T_BRIGHT_UP") brightnessctl set 10%+ >/dev/null ;;
+      "$T_BRIGHT_DOWN") brightnessctl set 10%- >/dev/null ;;
+      "$T_NIGHT: "*) exec bravos-nightlight toggle ;;
+    esac ;;
+
+  "$T_USERS ›")
+    lock=off; [ -f "$CFG/lock-at-login" ] && lock=on
+    sub=$(printf "%s\n" "$T_SETPW" "$T_LOCKSTART: $(state $lock)" | menu "$T_USERS:")
+    case "$sub" in
+      "$T_SETPW") exec bravos-password ;;
+      "$T_LOCKSTART: "*)
+        if [ "$lock" = on ]; then rm -f "$CFG/lock-at-login"; notify-send -a BravOS -i bravos "$T_LOCKSTART: $T_STATE_OFF"
+        elif [ -f "$CFG/has-password" ] || ! is_live; then touch "$CFG/lock-at-login"; notify-send -a BravOS -i bravos "$T_LOCKSTART: $T_STATE_ON"
+        else notify-send -a BravOS -i bravos "$T_PW_NEEDED"; exec bravos-password
+        fi ;;
+    esac ;;
+
+  "$T_SYSTEM ›")
+    sub=$(printf "%s\n" "$T_DISKS" "$T_SYSMON" "$T_PRINTERS" "$T_FIRMWARE" "$T_BACKUPS" \
+      "$T_UPDATES" "$T_RESET" "$T_ABOUT" | menu "$T_SYSTEM:")
+    case "$sub" in
+      "$T_DISKS") exec gnome-disks ;;
+      "$T_SYSMON") exec gnome-system-monitor ;;
+      "$T_PRINTERS") exec system-config-printer ;;
+      "$T_FIRMWARE") exec gnome-firmware ;;
+      "$T_BACKUPS") exec deja-dup ;;
+      "$T_RESET") exec bravos-reset ;;
+      "$T_UPDATES")
+        last=$(stat -c %y /var/lib/apt/periodic/update-success-stamp 2>/dev/null | cut -d. -f1)
+        notify-send -a BravOS -i bravos "$T_UPD_TITLE" "$T_UPD_BODY ${last:-$T_NOT_YET}" ;;
+      "$T_ABOUT")
+        . /etc/bravos-release
+        brave=$(brave-browser --version 2>/dev/null | awk '{print $3}')
+        notify-send -a BravOS -i bravos "$NAME $VERSION" "$T_BASE: $BASE
+$T_KERNEL: $(uname -r)
+Brave: ${brave:-$T_NOT_INSTALLED}" ;;
+    esac ;;
+esac

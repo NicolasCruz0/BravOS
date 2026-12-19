@@ -1,0 +1,38 @@
+# BravOS boot menu (GRUB theme)
+title-text: ""
+desktop-color: "#16171c"
+terminal-font: "Unifont Regular 16"
+
++ image {
+  left = 50%-210
+  top = 12%
+  width = 420
+  height = 250
+  file = "logo.png"
+}
+
++ boot_menu {
+  left = 50%-320
+  top = 12%+290
+  width = 640
+  height = 170
+  item_font = "Unifont Regular 16"
+  item_color = "#b9bcc5"
+  selected_item_color = "#ffffff"
+  item_height = 36
+  item_spacing = 8
+  item_padding = 14
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ label {
+  left = 0
+  top = 100%-48
+  width = 100%
+  align = "center"
+  id = "__timeout__"
+  text = "Starting in %d s"
+  color = "#80848f"
+  font = "Unifont Regular 16"
+}

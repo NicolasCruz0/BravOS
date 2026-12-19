@@ -1,0 +1,31 @@
+# BravOS - what starts with the session
+bravos-session-init
+labwc --reconfigure
+
+# Ask for the password at startup if the user turned it on (Settings > Users and password)
+[ -f "$HOME/.config/bravos/lock-at-login" ] && bravos-lock
+swaybg -i "$(cat "$HOME/.config/bravos/wallpaper-current")" -m fill >/dev/null 2>&1 &
+mako >/dev/null 2>&1 &
+/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 >/dev/null 2>&1 &
+
+# Barra inferior: se relanza sola si falla (RNF-05)
+sh -c 'while kill -0 $LABWC_PID 2>/dev/null; do waybar; sleep 1; done' >/dev/null 2>&1 &
+
+# Desktop widgets: clock, calendar and performance (Settings > Appearance)
+bravos-widgets-start
+
+# Iconos de bandeja para red y Bluetooth (menús completos con clic)
+nm-applet --indicator >/dev/null 2>&1 &
+blueman-applet >/dev/null 2>&1 &
+
+# Bloqueo automático tras 10 minutos sin uso y antes de suspender
+swayidle -w timeout 600 'bravos-lock' before-sleep 'bravos-lock' >/dev/null 2>&1 &
+
+# El navegador: siempre abierto
+bravos-browser --session >/dev/null 2>&1 &
+
+# Night light, if it was on
+bravos-nightlight restore
+# Screens as they were arranged in Displays, then screen zoom
+bravos-displays restore
+bravos-zoom apply

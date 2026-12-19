@@ -1,0 +1,16 @@
+#!/bin/sh
+# BravOS - reset to factory settings (RF-38), like ChromeOS Powerwash.
+# Only for a USB drive that saves changes: it marks the reset and restarts; at the
+# next boot, before the system starts, everything saved on the USB is deleted
+# (initramfs script casper-premount/30bravos_reset).
+. /usr/local/lib/bravos/i18n.sh
+if ! grep -qw "boot=casper" /proc/cmdline || ! grep -qw persistent /proc/cmdline \
+   || ! blkid -L writable >/dev/null 2>&1; then
+  notify-send -a BravOS -i bravos "$T_RESET" "$T_RESET_NA"; exit 0
+fi
+answer=$(printf "%s\n%s\n" "$T_CANCEL" "$T_RESET_YES" \
+  | fuzzel --dmenu --prompt "$T_RESET_Q " --width 52 --lines 2)
+[ "$answer" = "$T_RESET_YES" ] || exit 0
+if sudo -n /usr/local/sbin/bravos-reset-request 2>/dev/null || pkexec /usr/local/sbin/bravos-reset-request; then
+  systemctl reboot
+fi

@@ -1,0 +1,12 @@
+#!/bin/sh
+# BravOS - lock screen in the theme colours; the ring is always shown so it is clear
+# that the password is expected.
+. /usr/local/lib/bravos/appearance.sh
+. "/usr/share/bravos/themes/${THEME:-bravos-dark}.theme" 2>/dev/null || . /usr/share/bravos/themes/bravos-dark.theme
+[ -n "$ACCENT" ] && C_ACCENT=$ACCENT
+WP=$(cat "$HOME/.config/bravos/wallpaper-current" 2>/dev/null)
+# Picture with the owl, made for the current screen size
+bravos-lock-image "$WP" "$C_BG" 2>/dev/null && WP="$HOME/.cache/bravos/lock.png"
+set -- -f --indicator-idle-visible --indicator-radius 90 --inside-color "${C_SURFACE}ee" \
+  --ring-color "${C_ACCENT}ff" --key-hl-color "${C_FG}ff" --text-color "${C_FG}ff" --line-color 00000000 "$@"
+if [ -f "$WP" ]; then exec swaylock -i "$WP" -s fill "$@"; else exec swaylock -c "$C_BG" "$@"; fi

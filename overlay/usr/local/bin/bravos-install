@@ -1,0 +1,8 @@
+#!/bin/sh
+# BravOS - opens the disk installer (only from the live USB).
+grep -qw "boot=casper" /proc/cmdline || exit 0
+# Do not lock the screen or blank it while installing (it can take a long time)
+pkill -STOP -x swayidle 2>/dev/null
+trap 'pkill -CONT -x swayidle 2>/dev/null' EXIT INT TERM
+sudo -E env QT_QPA_PLATFORM=wayland calamares -style Fusion 2>/tmp/bravos-install.log \
+  || sudo -E env QT_QPA_PLATFORM=xcb calamares -style Fusion 2>>/tmp/bravos-install.log

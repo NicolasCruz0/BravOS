@@ -1,0 +1,6 @@
+#!/bin/sh
+# BravOS - (re)start the desktop widgets if they are on in Settings > Appearance.
+pkill -f "bravos-widgets desktop" 2>/dev/null
+W=$(sed -n 's/^WIDGETS=//p' "$HOME/.config/bravos/appearance" 2>/dev/null)
+[ "${W:-yes}" = no ] && exit 0
+setsid bravos-widgets desktop >/dev/null 2>&1 < /dev/null &

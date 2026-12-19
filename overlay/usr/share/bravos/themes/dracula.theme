@@ -1,0 +1,16 @@
+# BravOS theme: Dracula
+THEME_NAME="Dracula"
+THEME_MODE=dark
+C_BG=282a36
+C_SURFACE=44475a
+C_FG=f8f8f2
+C_MUTED=b6b9cc
+C_ACCENT=bd93f9
+C_BORDER=6272a4
+C_RED=ff5555
+C_GREEN=50fa7b
+C_YELLOW=f1fa8c
+C_BLUE=8be9fd
+C_MAGENTA=ff79c6
+C_CYAN=8be9fd
+WALLPAPER_DEFAULT=/usr/share/backgrounds/bravos/dracula.jpg

@@ -1,0 +1,16 @@
+# BravOS theme: BravOS Dark
+THEME_NAME="BravOS Dark"
+THEME_MODE=dark
+C_BG=202124
+C_SURFACE=303134
+C_FG=e8eaed
+C_MUTED=9aa0a6
+C_ACCENT=fb542b
+C_BORDER=5f6368
+C_RED=f28b82
+C_GREEN=81c995
+C_YELLOW=fdd663
+C_BLUE=8ab4f8
+C_MAGENTA=c58af9
+C_CYAN=78d9ec
+WALLPAPER_DEFAULT=/usr/share/backgrounds/bravos/bravos-dark.jpg

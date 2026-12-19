@@ -1,0 +1,16 @@
+# BravOS theme: Nord
+THEME_NAME="Nord"
+THEME_MODE=dark
+C_BG=2e3440
+C_SURFACE=3b4252
+C_FG=eceff4
+C_MUTED=aeb7c6
+C_ACCENT=88c0d0
+C_BORDER=4c566a
+C_RED=bf616a
+C_GREEN=a3be8c
+C_YELLOW=ebcb8b
+C_BLUE=81a1c1
+C_MAGENTA=b48ead
+C_CYAN=8fbcbb
+WALLPAPER_DEFAULT=/usr/share/backgrounds/bravos/nord.jpg

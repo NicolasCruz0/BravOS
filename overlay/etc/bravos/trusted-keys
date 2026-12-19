@@ -1,0 +1,6 @@
+# BravOS - fingerprints of the apt repository keys that BravOS downloads.
+# NAME=FINGERPRINT (40 hexadecimal characters, no spaces). When a line is present, a key
+# with any other fingerprint is refused. Before a release, check each fingerprint against
+# the one the project publishes and fill it in here.
+# brave=
+# waydroid=

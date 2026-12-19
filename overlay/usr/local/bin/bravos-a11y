@@ -1,0 +1,19 @@
+#!/bin/sh
+# BravOS - accessibility (RF-40): larger text, high contrast, screen zoom, on-screen keyboard.
+# Larger text and high contrast apply to the bar, menus, terminal, notifications and apps.
+. /usr/local/lib/bravos/i18n.sh
+CFG="$HOME/.config/bravos"; mkdir -p "$CFG"
+state() { [ -f "$CFG/$1" ] && echo "$T_STATE_ON" || echo "$T_STATE_OFF"; }
+osk=off; pgrep -x wvkbd-mobintl >/dev/null && osk=on
+choice=$(printf "%s\n" "$T_BIGTEXT: $(state bigtext)" "$T_CONTRAST: $(state contrast)" "$T_ZOOM: $(cat "$CFG/zoom" 2>/dev/null || echo 100) %" \
+  "$T_OSK: $([ $osk = on ] && echo "$T_STATE_ON" || echo "$T_STATE_OFF")" \
+  | fuzzel --dmenu --prompt "$T_ACCESS: " --width 40 --lines 4)
+toggle() { if [ -f "$CFG/$1" ]; then rm -f "$CFG/$1"; echo "$T_STATE_OFF"; else touch "$CFG/$1"; echo "$T_STATE_ON"; fi; }
+case "$choice" in
+  "$T_BIGTEXT: "*) s=$(toggle bigtext); bravos-apply-appearance; notify-send -a BravOS -i bravos "$T_BIGTEXT: $s" ;;
+  "$T_CONTRAST: "*) s=$(toggle contrast); bravos-apply-appearance; notify-send -a BravOS -i bravos "$T_CONTRAST: $s" ;;
+  "$T_ZOOM: "*) bravos-zoom in; notify-send -a BravOS -i bravos "$T_ZOOM: $(cat "$CFG/zoom") %" ;;
+  "$T_OSK: "*)
+    if [ $osk = on ]; then pkill -x wvkbd-mobintl; notify-send -a BravOS -i bravos "$T_OSK: $T_STATE_OFF"
+    else wvkbd-mobintl -L 260 >/dev/null 2>&1 & notify-send -a BravOS -i bravos "$T_OSK: $T_STATE_ON"; fi ;;
+esac

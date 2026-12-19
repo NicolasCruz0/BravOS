@@ -1,0 +1,36 @@
+#!/bin/sh
+# BravOS - factory reset of a USB drive with saved changes (RF-38).
+# Runs before casper mounts the "writable" partition: if the running system left
+# /var/lib/bravos/reset-requested, it deletes everything saved (upper/ and work/).
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+
+grep -qw persistent /proc/cmdline || exit 0
+grep -qw nopersistent /proc/cmdline && exit 0
+
+# The USB drive may take a few seconds to appear (only waits when booting with
+# saved changes; on the very first boot there is no "writable" partition yet).
+dev=""
+i=0
+while [ $i -lt 15 ]; do
+    udevadm settle --timeout=3 2>/dev/null
+    # Works with the full blkid and with the reduced one of the initramfs
+    line=$(blkid 2>/dev/null | grep 'LABEL="writable"')
+    dev=${line%%:*}
+    [ -n "$dev" ] && break
+    sleep 1
+    i=$((i + 1))
+done
+log() { echo "bravos-reset: $*" > /dev/kmsg 2>/dev/null; }
+[ -n "$dev" ] || { log "no writable partition"; exit 0; }
+
+mkdir -p /tmp/bravos-rw
+mount -t ext4 "$dev" /tmp/bravos-rw 2>/dev/null || { log "cannot mount $dev"; exit 0; }
+if [ -e /tmp/bravos-rw/upper/var/lib/bravos/reset-requested ]; then
+    echo "BravOS: resetting to factory settings..."
+    log "factory reset of $dev"
+    rm -rf /tmp/bravos-rw/upper /tmp/bravos-rw/work
+fi
+umount /tmp/bravos-rw
+exit 0

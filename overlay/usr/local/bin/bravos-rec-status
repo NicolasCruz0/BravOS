@@ -1,0 +1,17 @@
+#!/bin/sh
+# BravOS - bar indicator (custom/rec): red dot with the recording time, hidden otherwise.
+# Idle cost: one file test per second, no other programs started.
+. /usr/local/lib/bravos/i18n.sh
+RUN=${XDG_RUNTIME_DIR:-/tmp}
+shown=1
+while :; do
+  if [ -f "$RUN/bravos-rec.start" ] && pgrep -x wf-recorder >/dev/null; then
+    read -r t0 < "$RUN/bravos-rec.start"
+    s=$(( $(date +%s) - t0 ))
+    printf '{"text":"● %02d:%02d","tooltip":"%s","class":"rec"}\n' $((s / 60)) $((s % 60)) "$T_TT_REC"
+    shown=1
+  elif [ $shown = 1 ]; then
+    echo '{"text":""}'; shown=0
+  fi
+  sleep 1
+done

@@ -1,0 +1,49 @@
+#!/bin/sh
+# BravOS - activa las apps Android (RF-28 a RF-30), sin terminal.
+#  1. Instala Waydroid y Android si faltan (pide permiso de administrador)
+#  2. Arranca Android en modo multiventana (cada app en su ventana)
+#  3. Instala F-Droid como tienda de apps Android
+# Las apps Android instaladas aparecen solas en el lanzador (bravos-apps).
+APP="BravOS"
+. /usr/local/lib/bravos/i18n.sh
+FDROID_URL="https://f-droid.org/F-Droid.apk"
+
+aviso() { notify-send -a "$APP" -i bravos "$@"; }
+
+if ! command -v waydroid >/dev/null 2>&1 || [ ! -f /var/lib/waydroid/waydroid.cfg ]; then
+  aviso "$T_A_TITLE" "$T_A_DOWNLOADING"
+  if ! pkexec /usr/local/sbin/bravos-android-install; then
+    aviso -u critical "$T_A_TITLE" "$T_A_FAIL"
+    exit 1
+  fi
+fi
+
+# Arranca la sesión de Android si no está en marcha
+if ! waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
+  aviso "$T_A_TITLE" "$T_A_STARTING"
+  waydroid session start >/dev/null 2>&1 &
+  i=0
+  until waydroid status 2>/dev/null | grep -q "Session:.*RUNNING" && waydroid app list >/dev/null 2>&1; do
+    i=$((i+1)); [ $i -gt 90 ] && { aviso -u critical "$T_A_TITLE" "$T_A_NOSTART"; exit 1; }
+    sleep 2
+  done
+fi
+
+# Primera vez: multiventana + F-Droid
+STAMP="$HOME/.local/share/bravos/android-listo"
+if [ ! -f "$STAMP" ]; then
+  waydroid prop set persist.waydroid.multi_windows true
+  tmp=$(mktemp --suffix=.apk)
+  if curl -fsSL --proto '=https' --tlsv1.2 --max-time 300 "$FDROID_URL" -o "$tmp"; then
+    waydroid app install "$tmp" && aviso "$T_A_TITLE" "$T_A_FDROID"
+  else
+    aviso "$T_A_TITLE" "$T_A_NOFDROID"
+  fi
+  rm -f "$tmp"
+  mkdir -p "$(dirname "$STAMP")"; touch "$STAMP"
+  # Reinicia la sesión para aplicar el modo multiventana
+  waydroid session stop >/dev/null 2>&1
+  waydroid session start >/dev/null 2>&1 &
+fi
+
+aviso "$T_A_TITLE" "$T_A_READY"

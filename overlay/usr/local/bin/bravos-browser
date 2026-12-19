@@ -1,0 +1,22 @@
+#!/bin/sh
+# BravOS - opens Brave. With --session it keeps Brave always open (like Chrome on ChromeOS).
+. /usr/local/lib/bravos/i18n.sh
+BRAVE=/usr/bin/brave-browser
+# Brave's interface language follows the system language (en-US, es-ES, pt-BR...)
+BLANG=$(echo "${LANG%%.*}" | tr '_' '-')
+FLAGS="--ozone-platform=wayland --enable-features=UseOzonePlatform,TouchpadOverscrollHistoryNavigation --start-maximized --lang=${BLANG:-en-US}"
+
+if [ ! -x "$BRAVE" ]; then
+  notify-send -a BravOS -i bravos "$T_BRAVE_INSTALLING" "$T_BRAVE_INSTALLING_BODY"
+  exit 0
+fi
+
+if [ "$1" = "--session" ]; then
+  # Relaunch Brave if it is closed or crashes (RNF-05), only while the session lives
+  while [ -z "$LABWC_PID" ] || kill -0 "$LABWC_PID" 2>/dev/null; do
+    "$BRAVE" $FLAGS
+    sleep 1
+  done
+else
+  exec "$BRAVE" $FLAGS "$@"
+fi

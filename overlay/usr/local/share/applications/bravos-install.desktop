@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Install BravOS
+Name[es]=Instalar BravOS
+Name[fr]=Installer BravOS
+Name[de]=BravOS installieren
+Name[pt]=Instalar o BravOS
+Name[pt_BR]=Instalar o BravOS
+Name[it]=Installa BravOS
+Comment=Install BravOS on this computer's disk
+Exec=bravos-install
+Icon=bravos
+Terminal=false
+Categories=System;

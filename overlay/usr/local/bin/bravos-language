@@ -1,0 +1,35 @@
+#!/bin/sh
+# BravOS - change the system language (RNF-08). Saved in ~/.config/bravos/locale
+# and applied at the next login: bar, menus, apps and Brave.
+. /usr/local/lib/bravos/i18n.sh
+
+choice=$(printf "%s\n" \
+  "English" \
+  "Español" \
+  "Français" \
+  "Deutsch" \
+  "Português (Brasil)" \
+  "Italiano" \
+  | fuzzel --dmenu --prompt "$T_LANG_PROMPT" --width 30 --lines 6)
+
+case "$choice" in
+  "English")            loc=en_US.UTF-8; lang=en_US:en ;;
+  "Español")            loc=es_ES.UTF-8; lang=es_ES:es ;;
+  "Français")           loc=fr_FR.UTF-8; lang=fr_FR:fr ;;
+  "Deutsch")            loc=de_DE.UTF-8; lang=de_DE:de ;;
+  "Português (Brasil)") loc=pt_BR.UTF-8; lang=pt_BR:pt ;;
+  "Italiano")           loc=it_IT.UTF-8; lang=it_IT:it ;;
+  *) exit 0 ;;
+esac
+
+mkdir -p "$HOME/.config/bravos"
+printf 'LANG=%s\nLANGUAGE=%s\n' "$loc" "$lang" > "$HOME/.config/bravos/locale"
+# Folder names (Downloads, Pictures...) follow the new language at next login
+rm -f "$HOME/.config/user-dirs.locale"
+
+# Ask in the NEW language
+LANG=$loc . /usr/local/lib/bravos/i18n.sh
+answer=$(printf "%s\n%s\n" "$T_LOGOUT_NOW" "$T_LATER" \
+  | fuzzel --dmenu --prompt "$T_LANG_APPLY " --width 48 --lines 2)
+[ "$answer" = "$T_LOGOUT_NOW" ] && labwc --exit
+notify-send -a BravOS -i bravos "$T_LANG_SET: $choice"

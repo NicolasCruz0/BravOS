@@ -1,0 +1,16 @@
+# BravOS theme: BravOS Light
+THEME_NAME="BravOS Light"
+THEME_MODE=light
+C_BG=f8f9fa
+C_SURFACE=e8eaed
+C_FG=202124
+C_MUTED=5f6368
+C_ACCENT=e8441c
+C_BORDER=c4c7c5
+C_RED=c5221f
+C_GREEN=188038
+C_YELLOW=b06000
+C_BLUE=1a73e8
+C_MAGENTA=9334e6
+C_CYAN=007b83
+WALLPAPER_DEFAULT=/usr/share/backgrounds/bravos/bravos-light.jpg

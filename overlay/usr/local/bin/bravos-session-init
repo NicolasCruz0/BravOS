@@ -1,0 +1,79 @@
+#!/bin/sh
+# BravOS - writes the bar, menus, terminal, notifications and window colours in the
+# user's language and theme. Runs at login and whenever Appearance or Accessibility
+# changes (templates in /usr/share/bravos/templates, themes in /usr/share/bravos/themes).
+. /usr/local/lib/bravos/i18n.sh
+CFG="$HOME/.config/bravos"; mkdir -p "$CFG"
+. /usr/local/lib/bravos/appearance.sh
+# Theme (high contrast from Accessibility wins over the chosen theme)
+TH="$THEME"; [ -f "$CFG/contrast" ] && TH=high-contrast
+[ -f "/usr/share/bravos/themes/$TH.theme" ] || TH=bravos-dark
+. "/usr/share/bravos/themes/$TH.theme"
+[ -n "$ACCENT" ] && [ "$TH" != high-contrast ] && C_ACCENT="$ACCENT"
+
+hex2rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c1-2)" "0x$(echo "$1" | cut -c3-4)" "0x$(echo "$1" | cut -c5-6)"; }
+# shellcheck disable=SC2046  # splitting "r g b" into three numbers is intended
+lum() { set -- $(hex2rgb "$1" | tr -d ','); echo $(( ($1 * 299 + $2 * 587 + $3 * 114) / 1000 )); }
+[ "$(lum "$C_ACCENT")" -gt 150 ] && C_ON_ACCENT=$C_BG || C_ON_ACCENT=ffffff
+[ "$THEME_MODE" = light ] && C_SELECTION=$C_BORDER || C_SELECTION=$C_BORDER
+
+# Bar
+if [ "$BAR_TRANSPARENT" = yes ]; then a=0.72; else a=0.95; fi
+BAR_BG="rgba($(hex2rgb "$C_BG"), $a)"
+if [ "$THEME_MODE" = light ]; then CHIP_BG="rgba(0, 0, 0, 0.06)"; CHIP_BG_HOVER="rgba(0, 0, 0, 0.14)"
+else CHIP_BG="rgba(255, 255, 255, 0.08)"; CHIP_BG_HOVER="rgba(255, 255, 255, 0.20)"; fi
+[ "$TH" = high-contrast ] && { CHIP_BG="#000000"; CHIP_BG_HOVER="#333333"; }
+BAR_POS=${BAR_POS:-bottom}
+if [ "$BAR_STYLE" = floating ]; then
+  BAR_RADIUS=16; BAR_MX=10; BAR_BORDER="1px solid #$C_BORDER"
+  if [ "$BAR_POS" = top ]; then BAR_MT=8; BAR_MB=0; else BAR_MT=0; BAR_MB=8; fi
+else
+  BAR_RADIUS=0; BAR_MX=0; BAR_MT=0; BAR_MB=0; BAR_BORDER="none"
+fi
+[ "$TH" = high-contrast ] && BAR_BORDER="2px solid #ffffff"
+
+# Sizes (Accessibility > Larger text)
+if [ -f "$CFG/bigtext" ]; then FS_BAR=19; FS_ICON=22; FS_ICON2=24; FS_MENU=16; LH_MENU=32; FS_TERM=15; FS_NOTIF=14; SCALE=1.35
+else FS_BAR=14; FS_ICON=18; FS_ICON2=20; FS_MENU=12; LH_MENU=26; FS_TERM=11; FS_NOTIF=11; SCALE=1.0; fi
+[ "$BAR_TRANSPARENT" = yes ] && TERM_ALPHA=0.90 || TERM_ALPHA=1.0
+
+# Icons
+if [ "$ICONS" = papirus ]; then [ "$THEME_MODE" = light ] && ICON_THEME=Papirus-Light || ICON_THEME=Papirus-Dark
+else ICON_THEME=Adwaita; fi
+
+# Wallpaper
+if [ -z "$WALLPAPER" ] || [ "$WALLPAPER" = auto ] || [ ! -f "$WALLPAPER" ]; then WP="$WALLPAPER_DEFAULT"; else WP="$WALLPAPER"; fi
+echo "$WP" > "$CFG/wallpaper-current"
+
+# BravOS owl: bar button in the theme's accent colour, and lock-screen picture
+mkdir -p "$HOME/.cache/bravos"; OWL_BAR="$HOME/.cache/bravos/owl-bar.svg"
+sed "s/@ACCENT@/#$C_ACCENT/g" /usr/share/bravos/logo/owl-bar.svg.in > "$OWL_BAR"
+FS_OWL=$(( FS_ICON + 6 )); export OWL_BAR FS_OWL
+
+export BRAVOS_LOCALE="${LANG:-en_US.UTF-8}" C_BG C_SURFACE C_FG C_MUTED C_ACCENT C_BORDER C_RED C_GREEN \
+  C_YELLOW C_BLUE C_MAGENTA C_CYAN C_ON_ACCENT C_SELECTION BAR_BG CHIP_BG CHIP_BG_HOVER BAR_POS BAR_RADIUS \
+  BAR_MX BAR_MT BAR_MB BAR_BORDER FS_BAR FS_ICON FS_ICON2 FS_MENU LH_MENU FS_TERM FS_NOTIF TERM_ALPHA ICON_THEME
+VARS=$(set | sed -n 's/^\(T_[A-Z_0-9]*\|C_[A-Z_]*\|BAR_[A-Z]*\|CHIP_[A-Z_]*\|FS_[A-Z0-9]*\|LH_MENU\|TERM_ALPHA\|OWL_BAR\|ICON_THEME\|BRAVOS_LOCALE\)=.*/${\1}/p' | tr '\n' ' ')
+
+xdg-user-dirs-update 2>/dev/null
+T=/usr/share/bravos/templates
+mkdir -p "$HOME/.config/waybar" "$HOME/.config/labwc" "$HOME/.config/fuzzel" "$HOME/.config/foot" "$HOME/.config/mako"
+envsubst "$VARS" < $T/waybar-config.jsonc > "$HOME/.config/waybar/config.jsonc"
+envsubst "$VARS" < $T/waybar-style.css    > "$HOME/.config/waybar/style.css"
+envsubst "$VARS" < $T/labwc-menu.xml      > "$HOME/.config/labwc/menu.xml"
+envsubst "$VARS" < $T/labwc-themerc       > "$HOME/.config/labwc/themerc-override"
+envsubst "$VARS" < $T/fuzzel.ini          > "$HOME/.config/fuzzel/fuzzel.ini"
+envsubst "$VARS" < $T/foot.ini            > "$HOME/.config/foot/foot.ini"
+envsubst "$VARS" < $T/mako-config         > "$HOME/.config/mako/config"
+
+# GTK apps (Files, Store, Disks...): light/dark, high contrast, icons, text size
+if [ "$TH" = high-contrast ]; then gtk=HighContrastInverse; scheme=prefer-dark; hc=true
+elif [ "$THEME_MODE" = light ]; then gtk=Adwaita; scheme=default; hc=false
+else gtk=Adwaita-dark; scheme=prefer-dark; hc=false; fi
+gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null
+gsettings set org.gnome.desktop.interface gtk-theme "$gtk" 2>/dev/null
+gsettings set org.gnome.desktop.a11y.interface high-contrast "$hc" 2>/dev/null
+gsettings set org.gnome.desktop.interface icon-theme "$ICON_THEME" 2>/dev/null
+gsettings set org.gnome.desktop.interface text-scaling-factor "$SCALE" 2>/dev/null
+gsettings set org.gnome.desktop.interface accent-color "$( [ "$TH" = high-contrast ] && echo yellow || echo blue )" 2>/dev/null
+exit 0

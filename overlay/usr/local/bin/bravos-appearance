@@ -1,0 +1,61 @@
+#!/bin/sh
+# BravOS - Settings > Appearance: theme, wallpaper, accent colour, bar, icons, terminal.
+. /usr/local/lib/bravos/i18n.sh
+CFG="$HOME/.config/bravos"; A="$CFG/appearance"
+[ -f "$A" ] || { mkdir -p "$CFG"; cp /etc/skel/.config/bravos/appearance "$A"; }
+. /usr/local/lib/bravos/appearance.sh
+set_opt() { if grep -q "^$1=" "$A"; then sed -i "s|^$1=.*|$1=$2|" "$A"; else echo "$1=$2" >> "$A"; fi; }
+apply() { bravos-apply-appearance; notify-send -a BravOS -i bravos "$T_APPLIED"; }
+st() { [ "$1" = yes ] && echo "$T_STATE_ON" || echo "$T_STATE_OFF"; }
+menu() { n=$(cat); l=$(printf "%s\n" "$n" | wc -l); printf "%s\n" "$n" | fuzzel --dmenu --prompt "$1 " --width 44 --lines "$l"; }
+. "/usr/share/bravos/themes/${THEME:-bravos-dark}.theme"
+cur_theme="$THEME_NAME"
+[ "$BAR_POS" = top ] && pos="$T_BAR_TOP" || pos="$T_BAR_BOTTOM"
+[ "$BAR_STYLE" = floating ] && sty="$T_BAR_FLOAT" || sty="$T_BAR_DOCKED"
+[ "$ICONS" = papirus ] && ic=Papirus || ic=Adwaita
+[ -f "$CFG/fetch-on-terminal" ] && fetch=yes || fetch=no
+[ -n "$ACCENT" ] && acc_item="$T_ACCENT_THEME" || acc_item="$T_ACCENT_WP"
+
+choice=$(printf "%s\n" "$T_THEME: $cur_theme ›" "$T_WALLPAPER ›" "$acc_item" "$T_BAR_POS: $pos" \
+  "$T_BAR_STYLE: $sty" "$T_TRANSP: $(st "$BAR_TRANSPARENT")" "$T_ICONS: $ic" "$T_FETCH: $(st $fetch)" \
+  "$T_WIDGETS: $(st "${WIDGETS:-yes}")" | menu "$T_APPEARANCE:")
+
+case "$choice" in
+  "$T_THEME: "*)
+    list=""; for f in /usr/share/bravos/themes/*.theme; do id=$(basename "$f" .theme)
+      [ "$id" = high-contrast ] && continue
+      n=$(sed -n 's/^THEME_NAME="\(.*\)"/\1/p' "$f"); list="$list$n|$id
+"; done
+    pick=$(printf "%s" "$list" | cut -d'|' -f1 | menu "$T_THEME:")
+    [ -z "$pick" ] && exit 0
+    id=$(printf "%s" "$list" | grep "^$pick|" | cut -d'|' -f2)
+    set_opt THEME "$id"; set_opt ACCENT ""; apply ;;
+  "$T_WALLPAPER ›")
+    pics=$(xdg-user-dir PICTURES 2>/dev/null); [ -d "$pics" ] || pics="$HOME/Pictures"
+    pick=$(printf "%s\n" "$T_WP_THEME" "$T_WP_OWN" "$(for f in /usr/share/backgrounds/bravos/*.jpg; do f=${f##*/}; echo "${f%.jpg}"; done)" | menu "$T_WALLPAPER:")
+    case "$pick" in
+      "") exit 0 ;;
+      "$T_WP_THEME") set_opt WALLPAPER auto ;;
+      "$T_WP_OWN")
+        imgs=$(find "$pics" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null | sort)
+        [ -z "$imgs" ] && { notify-send -a BravOS -i bravos "$T_WALLPAPER" "$T_NO_IMAGES"; exit 0; }
+        f=$(printf "%s\n" "$imgs" | sed "s|^$pics/||" | menu "$T_WP_OWN")
+        [ -z "$f" ] && exit 0
+        set_opt WALLPAPER "$pics/$f" ;;
+      *) set_opt WALLPAPER "/usr/share/backgrounds/bravos/$pick.jpg" ;;
+    esac
+    apply ;;
+  "$T_ACCENT_WP")
+    bravos-session-init
+    c=$(bravos-accent-from-wallpaper "$(cat "$CFG/wallpaper-current")") && [ -n "$c" ] && set_opt ACCENT "$c"
+    apply ;;
+  "$T_ACCENT_THEME") set_opt ACCENT ""; apply ;;
+  "$T_BAR_POS: "*) [ "$BAR_POS" = top ] && set_opt BAR_POS bottom || set_opt BAR_POS top; apply ;;
+  "$T_BAR_STYLE: "*) [ "$BAR_STYLE" = floating ] && set_opt BAR_STYLE docked || set_opt BAR_STYLE floating; apply ;;
+  "$T_TRANSP: "*) [ "$BAR_TRANSPARENT" = yes ] && set_opt BAR_TRANSPARENT no || set_opt BAR_TRANSPARENT yes; apply ;;
+  "$T_ICONS: "*) [ "$ICONS" = papirus ] && set_opt ICONS adwaita || set_opt ICONS papirus; apply ;;
+  "$T_WIDGETS: "*) [ "${WIDGETS:-yes}" = yes ] && set_opt WIDGETS no || set_opt WIDGETS yes; apply ;;
+  "$T_FETCH: "*)
+    if [ $fetch = yes ]; then rm -f "$CFG/fetch-on-terminal"; else touch "$CFG/fetch-on-terminal"; fi
+    notify-send -a BravOS -i bravos "$T_FETCH: $(st "$([ "$fetch" = yes ] && echo no || echo yes)")" ;;
+esac

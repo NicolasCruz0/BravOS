@@ -1,0 +1,38 @@
+# BravOS: files that are never installed, so the system stays small (also on updates).
+# Documentation: keep only the licence of each package.
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+# Manual pages: English only.
+path-exclude=/usr/share/man/*
+path-include=/usr/share/man/man*
+# Translations and help: only the six languages of BravOS.
+path-exclude=/usr/share/locale/*
+path-include=/usr/share/locale/locale.alias
+path-include=/usr/share/locale/en*
+path-include=/usr/share/locale/es*
+path-include=/usr/share/locale/fr*
+path-include=/usr/share/locale/de*
+path-include=/usr/share/locale/pt*
+path-include=/usr/share/locale/it*
+path-exclude=/usr/share/help/*
+path-include=/usr/share/help/C/*
+path-include=/usr/share/help/en*
+path-include=/usr/share/help/es*
+path-include=/usr/share/help/fr*
+path-include=/usr/share/help/de*
+path-include=/usr/share/help/pt*
+path-include=/usr/share/help/it*
+# Icon themes BravOS does not use (it uses Papirus and Adwaita).
+path-exclude=/usr/share/icons/ePapirus*
+path-exclude=/usr/share/icons/Humanity*
+# Firmware for data-centre network cards and switches, and for ARM (Qualcomm SoC) chips:
+# no amd64 laptop or desktop uses it.
+path-exclude=/usr/lib/firmware/mellanox/*
+path-exclude=/usr/lib/firmware/mrvl/prestera/*
+path-exclude=/usr/lib/firmware/qcom/*
+path-exclude=/usr/lib/firmware/qed/*
+path-exclude=/usr/lib/firmware/netronome/*
+path-exclude=/usr/lib/firmware/dpaa2/*
+path-exclude=/usr/lib/firmware/cxgb4/*
+path-exclude=/usr/lib/firmware/bnx2x/*
+path-exclude=/usr/lib/firmware/liquidio/*

@@ -1,0 +1,19 @@
+#!/bin/sh
+# BravOS - night light (RF-39): warmer screen from 20:00 to 07:00, like ChromeOS.
+#   bravos-nightlight toggle    turn on/off (remembered)
+#   bravos-nightlight restore   at login: start it again if it was on
+. /usr/local/lib/bravos/i18n.sh
+FLAG="$HOME/.config/bravos/nightlight"
+start() { pkill -x wlsunset; wlsunset -t 4000 -T 6500 -s 20:00 -S 07:00 >/dev/null 2>&1 & }
+
+case "$1" in
+  restore) [ -f "$FLAG" ] && start ;;
+  *)
+    if [ -f "$FLAG" ]; then
+      rm -f "$FLAG"; pkill -x wlsunset
+      notify-send -a BravOS -i bravos "$T_NIGHT: $T_STATE_OFF"
+    else
+      mkdir -p "$(dirname "$FLAG")"; touch "$FLAG"; start
+      notify-send -a BravOS -i bravos "$T_NIGHT: $T_STATE_ON" "20:00 – 07:00"
+    fi ;;
+esac

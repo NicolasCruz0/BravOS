@@ -1,0 +1,19 @@
+#!/bin/sh
+# BravOS - screen zoom (RF-20/RF-40): enlarges everything on screen, 100 % to 200 %.
+# Usage: bravos-zoom in | out | reset | apply   (in cycles 100 -> 150 -> 200 -> 100)
+# Shortcuts: Super + plus, Super + minus, Super + 0. Kept between sessions.
+CFG="$HOME/.config/bravos"; mkdir -p "$CFG"
+z=$(cat "$CFG/zoom" 2>/dev/null || echo 100)
+case "$1" in
+  in)    case $z in 100) z=150 ;; 150) z=200 ;; *) z=100 ;; esac ;;
+  more)  case $z in 100) z=150 ;; *) z=200 ;; esac ;;
+  out)   case $z in 200) z=150 ;; *) z=100 ;; esac ;;
+  reset) z=100 ;;
+esac
+# At login, leave the screen alone unless zoom was on (keeps the scale set in Displays)
+[ "$1" = apply ] && [ "$z" = 100 ] && exit 0
+echo "$z" > "$CFG/zoom"
+s=$(awk "BEGIN{print $z/100}")
+for o in $(wlr-randr | awk '/^[^ ]/{print $1}'); do
+  wlr-randr --output "$o" --scale "$s"
+done

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="238">
+      <stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e2461f"/>
+    </linearGradient>
+    <clipPath id="bodyclip"><path d="M128 70 C150 62 172 50 192 20 L196 90 C214 112 218 160 202 194 C186 226 158 238 128 238 C98 238 70 226 54 194 C38 160 42 112 62 88 L64 20 C84 50 106 62 128 70 Z"/></clipPath>
+  </defs>
+  <!-- body with ear tufts -->
+  <path d="M128 70 C150 62 172 50 192 20 L196 90 C214 112 218 160 202 194 C186 226 158 238 128 238 C98 238 70 226 54 194 C38 160 42 112 62 88 L64 20 C84 50 106 62 128 70 Z" fill="url(#body)"/>
+  <!-- wings -->
+  <path d="M58 132 C44 160 50 196 74 214 C70 186 72 158 82 140 Z" fill="#c63a18" opacity=".55"/>
+  <path d="M198 132 C212 160 206 196 182 214 C186 186 184 158 174 140 Z" fill="#c63a18" opacity=".55"/>
+  <!-- belly -->
+  <ellipse cx="128" cy="190" rx="44" ry="38" fill="#ffd9bd"/>
+  <path d="M106 182 q6 7 12 0 M138 182 q6 7 12 0 M122 200 q6 7 12 0 M106 214 q6 6 12 0 M138 214 q6 6 12 0" stroke="#e2461f" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- face discs -->
+  <circle cx="96" cy="114" r="38" fill="#fff4ea"/>
+  <circle cx="160" cy="114" r="38" fill="#fff4ea"/>
+  <!-- angled brow line: cuts the top of the face discs -->
+  <path d="M40 10 L216 10 L216 76 L128 102 L40 76 Z" fill="url(#body)" clip-path="url(#bodyclip)"/>
+  <!-- eyes -->
+  <circle cx="96" cy="114" r="21" fill="#1f2228"/>
+  <circle cx="160" cy="114" r="21" fill="#1f2228"/>
+  <circle cx="103" cy="106" r="7" fill="#fff"/>
+  <circle cx="167" cy="106" r="7" fill="#fff"/>
+  <!-- beak -->
+  <path d="M116 138 L140 138 L128 160 Z" fill="#ffc23d"/>
+</svg>

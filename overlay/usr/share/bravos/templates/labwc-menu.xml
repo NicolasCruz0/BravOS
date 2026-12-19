@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BravOS - desktop right-click menu. Generated at login by bravos-session-init. -->
+<openbox_menu>
+  <menu id="root-menu" label="">
+    <item label="${T_M_NEWBRAVE}"><action name="Execute" command="bravos-browser --new-window" /></item>
+    <item label="${T_M_ALLAPPS}"><action name="Execute" command="bravos-apps" /></item>
+    <item label="${T_FILES}"><action name="Execute" command="nautilus --new-window" /></item>
+    <item label="${T_APPSTORE}"><action name="Execute" command="gnome-software" /></item>
+    <item label="${T_TERMINAL}"><action name="Execute" command="foot" /></item>
+    <item label="${T_M_SETTINGS}"><action name="Execute" command="bravos-settings" /></item>
+    <separator />
+    <item label="${T_LOCK}"><action name="Execute" command="bravos-lock" /></item>
+    <item label="${T_M_POWER}"><action name="Execute" command="bravos-power" /></item>
+  </menu>
+</openbox_menu>

@@ -1,0 +1,163 @@
+// BravOS - bottom bar. Generated at login by bravos-session-init from
+// /usr/share/bravos/templates/waybar-config.jsonc: edit the template, not this file.
+{
+  "layer": "top",
+  "position": "${BAR_POS}",
+  "margin-top": ${BAR_MT},
+  "margin-bottom": ${BAR_MB},
+  "margin-left": ${BAR_MX},
+  "margin-right": ${BAR_MX},
+  "height": 44,
+  "spacing": 4,
+  "modules-left": ["image#owl", "custom/launcher", "custom/files", "wlr/taskbar"],
+  "modules-center": [],
+  "modules-right": [
+    "custom/rec",
+    "tray",
+    "cpu",
+    "memory",
+    "temperature",
+    "network",
+    "bluetooth",
+    "pulseaudio",
+    "backlight",
+    "battery",
+    "clock",
+    "custom/settings",
+    "custom/power"
+  ],
+
+  "custom/rec": {
+    "exec": "bravos-rec-status",
+    "return-type": "json",
+    "on-click": "bravos-record stop"
+  },
+  "image#owl": {
+    "exec": "printf '%s\\n%s\\n' '${OWL_BAR}' '${T_TT_APPS}'",
+    "size": ${FS_OWL},
+    "on-click": "bravos-apps"
+  },
+
+  "custom/launcher": {
+    "format": "\uf0ac",
+    "exec": "printf '%s\\n%s\\n' '.' '${T_TT_BRAVE}'",
+    "interval": "once",
+    "on-click": "bravos-browser --new-window"
+  },
+
+  "custom/files": {
+    "format": "\uf07b",
+    "exec": "printf '%s\\n%s\\n' '.' '${T_FILES}'",
+    "interval": "once",
+    "on-click": "nautilus --new-window"
+  },
+
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 24,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close"
+  },
+
+  "cpu": {
+    "format": "\uf2db {usage}%",
+    "interval": 3,
+    "states": { "warning": 70, "critical": 90 },
+    "tooltip-format": "${T_TT_CPU}",
+    "on-click": "gnome-system-monitor",
+    "on-click-right": "foot -e btop"
+  },
+
+  "memory": {
+    "format": "\uf538 {percentage}%",
+    "interval": 5,
+    "states": { "warning": 75, "critical": 90 },
+    "tooltip-format": "${T_TT_MEM}",
+    "on-click": "gnome-system-monitor",
+    "on-click-right": "foot -e btop"
+  },
+
+  "temperature": {
+    "format": "\uf2c9 {temperatureC}°",
+    "critical-threshold": 85,
+    "interval": 5,
+    "tooltip-format": "${T_TT_TEMP}",
+    "on-click": "gnome-system-monitor"
+  },
+
+  "tray": { "icon-size": 18, "spacing": 8 },
+
+  "network": {
+    "format-wifi": "{icon}",
+    "format-icons": ["\uf1eb", "\uf1eb", "\uf1eb", "\uf1eb"],
+    "format-ethernet": "\uf0e8",
+    "format-disconnected": "\uf1eb \u2715",
+    "format-disabled": "\uf1eb \u2715",
+    "tooltip-format-wifi": "${T_TT_WIFI}",
+    "tooltip-format-ethernet": "${T_TT_ETH}",
+    "tooltip-format-disconnected": "${T_TT_DISC}",
+    "on-click": "bravos-wifi",
+    "on-click-right": "nm-connection-editor"
+  },
+
+  "bluetooth": {
+    "format": "\uf293",
+    "format-disabled": "\uf293 \u2715",
+    "format-off": "\uf293 \u2715",
+    "format-connected": "\uf293 {num_connections}",
+    "tooltip-format": "${T_TT_BT}",
+    "tooltip-format-connected": "${T_TT_BT_CONN}\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "on-click": "blueman-manager",
+    "on-click-right": "bravos-bluetooth-toggle"
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "\uf6a9",
+    "format-bluetooth": "\uf293 {volume}%",
+    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"], "headphone": "\uf025" },
+    "scroll-step": 5,
+    "tooltip-format": "${T_TT_VOL}",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "pavucontrol"
+  },
+
+  "backlight": {
+    "format": "{icon}",
+    "format-icons": ["\uf185", "\uf185", "\uf185"],
+    "tooltip-format": "${T_TT_BRIGHT}",
+    "on-scroll-up": "brightnessctl set 5%+",
+    "on-scroll-down": "brightnessctl set 5%-"
+  },
+
+  "battery": {
+    "states": { "warning": 25, "critical": 15 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "\uf0e7 {capacity}%",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+    "tooltip-format": "{timeTo}"
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A, %d %B %Y}",
+    "on-click": "bravos-widgets calendar",
+    "locale": "${BRAVOS_LOCALE}"
+  },
+
+  "custom/settings": {
+    "format": "\uf013",
+    "exec": "printf '%s\\n%s\\n' '.' '${T_TT_SETTINGS}'",
+    "interval": "once",
+    "on-click": "bravos-settings"
+  },
+
+  "custom/power": {
+    "format": "\uf011",
+    "exec": "printf '%s\\n%s\\n' '.' '${T_TT_POWER}'",
+    "interval": "once",
+    "on-click": "bravos-power"
+  }
+}

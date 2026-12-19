@@ -1,0 +1,6 @@
+[
+ [{"type":"tool_use","id":"s1","toolset_name":"computer","name":"screenshot","input":{}}],
+ [{"type":"tool_use","id":"s2","toolset_name":"computer","name":"left_click","input":{"coordinate":[32,778]}}],
+ [{"type":"tool_use","id":"s3","name":"show_hint","input":{"coordinate":[1216,778],"text":"Click the gear to open Settings, then choose Wi-Fi."}}],
+ [{"type":"text","text":"Click the gear, then Wi-Fi."}]
+]

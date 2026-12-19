@@ -1,0 +1,4 @@
+NAME="BravOS"
+VERSION="1.0 (phase 1)"
+BASE="Ubuntu 24.04 LTS"
+LOGO="bravos"

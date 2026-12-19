@@ -1,0 +1,52 @@
+#!/bin/sh
+# BravOS - Wi-Fi network picker (RF-03), like ChromeOS quick settings
+. /usr/local/lib/bravos/i18n.sh
+menu() { fuzzel --dmenu --prompt "$1 " --width 42 --lines 12; }
+
+if [ "$(nmcli radio wifi)" = "disabled" ]; then
+  choice=$(printf "%s\n%s\n" "$T_WIFI_ON" "$T_WIFI_ADV" | menu "$T_WIFI_OFF_PROMPT")
+  case "$choice" in
+    "$T_WIFI_ON") nmcli radio wifi on; notify-send -a BravOS -i bravos "$T_WIFI_ENABLED" ;;
+    "$T_WIFI_ADV") nm-connection-editor & ;;
+  esac
+  exit 0
+fi
+
+notify-send -a BravOS -i bravos -t 1500 "$T_SCANNING"
+nmcli device wifi rescan >/dev/null 2>&1
+list=$(nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID device wifi list 2>/dev/null \
+  | awk -F: '$4!="" { mark=($1=="*")?"● ":"  "; lock=($3=="" || $3=="--")?"":" 🔒"; printf "%s%s%s  (%s%%)\n", mark, $4, lock, $2 }' \
+  | sort -u -t'(' -k1,1)
+
+choice=$(printf "%s\n%s\n%s\n" "$list" "$T_WIFI_OFF" "$T_WIFI_ADV" | menu "$T_NETWORKS")
+[ -z "$choice" ] && exit 0
+case "$choice" in
+  "$T_WIFI_OFF") nmcli radio wifi off; notify-send -a BravOS -i bravos "$T_WIFI_DISABLED"; exit 0 ;;
+  "$T_WIFI_ADV") exec nm-connection-editor ;;
+esac
+
+ssid=$(printf "%s" "$choice" | sed -e 's/^[● ] *//' -e 's/ 🔒//' -e 's/  ([0-9]*%)$//')
+
+# Saved network: just connect
+if nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
+  if nmcli connection up id "$ssid" >/dev/null 2>&1; then
+    notify-send -a BravOS -i bravos "$T_CONNECTED $ssid"
+  else
+    notify-send -a BravOS -i bravos -u critical "$T_CONNECT_FAIL $ssid"
+  fi
+  exit 0
+fi
+
+if printf "%s" "$choice" | grep -q "🔒"; then
+  pass=$(fuzzel --dmenu --password --prompt "$ssid · $T_PASSWORD " --width 42 --lines 0)
+  [ -z "$pass" ] && exit 0
+  out=$(nmcli device wifi connect "$ssid" password "$pass" 2>&1); ok=$?
+else
+  out=$(nmcli device wifi connect "$ssid" 2>&1); ok=$?
+fi
+
+if [ $ok -eq 0 ]; then
+  notify-send -a BravOS -i bravos "$T_CONNECTED $ssid"
+else
+  notify-send -a BravOS -i bravos -u critical "$T_CONNECT_FAIL $ssid" "$out"
+fi

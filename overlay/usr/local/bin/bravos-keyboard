@@ -1,0 +1,26 @@
+#!/bin/sh
+# BravOS - change the keyboard layout (RF-13). Applies immediately.
+. /usr/local/lib/bravos/i18n.sh
+
+choice=$(printf "%s\n" \
+  "English (US) — us" \
+  "English (UK) — gb" \
+  "Español — es" \
+  "Español (Latinoamérica) — latam" \
+  "Français — fr" \
+  "Deutsch — de" \
+  "Português — pt" \
+  "Português (Brasil) — br" \
+  "Italiano — it" \
+  | fuzzel --dmenu --prompt "$T_KB_PROMPT" --width 36 --lines 9)
+[ -z "$choice" ] && exit 0
+layout=${choice##* }
+
+ENV="$HOME/.config/labwc/environment"
+if grep -q '^XKB_DEFAULT_LAYOUT=' "$ENV"; then
+  sed -i "s/^XKB_DEFAULT_LAYOUT=.*/XKB_DEFAULT_LAYOUT=$layout/" "$ENV"
+else
+  echo "XKB_DEFAULT_LAYOUT=$layout" >> "$ENV"
+fi
+labwc --reconfigure
+notify-send -a BravOS -i bravos "$T_KB_SET" "$choice"

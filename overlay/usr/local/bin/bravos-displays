@@ -1,0 +1,54 @@
+#!/usr/bin/python3
+"""BravOS - screens (RF-10). Opens Displays (wdisplays) and, when it is closed, saves the layout
+of each monitor (on/off, resolution, position, rotation, scale), keyed by the monitor's name,
+so it comes back at the next login.  Usage: bravos-displays [restore]"""
+import os, re, subprocess, sys
+
+SAVE = os.path.expanduser('~/.config/bravos/displays')
+
+def outputs():
+    """Current state of every connected monitor, from wlr-randr."""
+    res, cur = [], None
+    for line in subprocess.run(['wlr-randr'], capture_output=True, text=True).stdout.splitlines():
+        if line and not line.startswith(' '):
+            m = re.match(r'(\S+) "(.*)"', line)
+            cur = {'name': m.group(1), 'desc': re.sub(r'\s*\(\S+\)$', '', m.group(2))}
+            res.append(cur)
+        elif cur is not None:
+            s = line.strip()
+            if s.startswith('Enabled:'): cur['on'] = s.endswith('yes')
+            elif 'current' in s:
+                m = re.match(r'(\d+x\d+) px, ([\d.]+) Hz', s)
+                if m: cur['mode'] = '%s@%sHz' % (m.group(1), m.group(2))
+            elif s.startswith('Position:'): cur['pos'] = s.split()[1]
+            elif s.startswith('Transform:'): cur['transform'] = s.split()[1]
+            elif s.startswith('Scale:'): cur['scale'] = s.split()[1]
+    return res
+
+def save():
+    os.makedirs(os.path.dirname(SAVE), exist_ok=True)
+    with open(SAVE, 'w') as f:
+        for o in outputs():
+            f.write('|'.join([o['desc'], 'on' if o.get('on') else 'off', o.get('mode', ''),
+                              o.get('pos', '0,0'), o.get('transform', 'normal'), o.get('scale', '1')]) + '\n')
+
+def restore():
+    if not os.path.exists(SAVE):
+        return
+    saved = {}
+    for line in open(SAVE):
+        p = line.rstrip('\n').split('|')
+        if len(p) == 6: saved[p[0]] = p[1:]
+    for o in outputs():
+        if o['desc'] not in saved:
+            continue                       # a monitor never arranged before: leave the defaults
+        on, mode, pos, tr, scale = saved[o['desc']]
+        cmd = ['wlr-randr', '--output', o['name']]
+        cmd += ['--off'] if on == 'off' else ['--on', '--pos', pos, '--transform', tr, '--scale', scale] + (['--mode', mode] if mode else [])
+        subprocess.run(cmd)
+
+if len(sys.argv) > 1 and sys.argv[1] == 'restore':
+    restore()
+else:
+    subprocess.run(['wdisplays'])
+    save()

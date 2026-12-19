@@ -1,0 +1,16 @@
+#!/bin/sh
+# BravOS - choose the time zone (Settings > Time zone). Type a city to search
+# (Madrid, New_York, Mexico_City...). The clock keeps itself on time from the Internet.
+. /usr/local/lib/bravos/i18n.sh
+current=$(timedatectl show -p Timezone --value 2>/dev/null)
+tz=$(timedatectl list-timezones \
+  | fuzzel --dmenu --prompt "$T_TZ_PROMPT ($T_TZ_NOW: $current): " --width 56 --lines 14)
+[ -z "$tz" ] && exit 0
+
+if timedatectl set-timezone "$tz" 2>/tmp/bravos-tz.err; then
+  timedatectl set-ntp true 2>/dev/null
+  pkill -x waybar   # the bar restarts by itself and shows the new local time
+  notify-send -a BravOS -i bravos "$T_TZ_SET" "$tz · $(date +%H:%M)"
+else
+  notify-send -a BravOS -i bravos -u critical "$T_TZ_FAIL" "$(cat /tmp/bravos-tz.err)"
+fi

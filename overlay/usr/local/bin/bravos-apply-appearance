@@ -1,0 +1,8 @@
+#!/bin/sh
+# BravOS - apply Appearance/Accessibility changes to the running session.
+bravos-session-init
+pkill -x swaybg; swaybg -i "$(cat "$HOME/.config/bravos/wallpaper-current")" -m fill >/dev/null 2>&1 &
+makoctl reload 2>/dev/null
+labwc --reconfigure
+pkill -x waybar      # the bar restarts by itself with the new style
+bravos-widgets-start

@@ -1,0 +1,29 @@
+#!/bin/sh
+# BravOS - instala Waydroid (Android en contenedor) y descarga Android (RF-28).
+# Se ejecuta como root (lo lanza bravos-android con pkexec). Necesita Internet.
+set -e
+. /usr/local/lib/bravos/fetch-key.sh
+
+if ! grep -qw binder /proc/filesystems && ! modprobe binder_linux 2>/dev/null; then
+  if ! ls /dev/binderfs >/dev/null 2>&1 && ! ls /dev/binder >/dev/null 2>&1; then
+    echo "ERROR: este núcleo no tiene soporte binder; Waydroid no puede funcionar." >&2
+    exit 2
+  fi
+fi
+
+if ! command -v waydroid >/dev/null 2>&1; then
+  KEY=/usr/share/keyrings/waydroid.gpg
+  bravos_fetch_key waydroid https://repo.waydro.id/waydroid.gpg "$KEY"
+  . /etc/os-release
+  echo "deb [signed-by=$KEY] https://repo.waydro.id/ ${VERSION_CODENAME} main" > /etc/apt/sources.list.d/waydroid.list
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y waydroid
+fi
+
+# Descarga la imagen de Android (LineageOS, sin servicios de Google) la primera vez
+if [ ! -f /var/lib/waydroid/waydroid.cfg ]; then
+  waydroid init
+fi
+
+echo binder_linux > /etc/modules-load.d/bravos-waydroid.conf
+systemctl enable --now waydroid-container

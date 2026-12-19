@@ -1,0 +1,14 @@
+# BravOS - window borders and title bars in the theme colors.
+window.active.title.bg.color: #${C_SURFACE}
+window.inactive.title.bg.color: #${C_BG}
+window.active.label.text.color: #${C_FG}
+window.inactive.label.text.color: #${C_MUTED}
+window.active.border.color: #${C_ACCENT}
+window.inactive.border.color: #${C_BORDER}
+window.active.button.unpressed.image.color: #${C_FG}
+window.inactive.button.unpressed.image.color: #${C_MUTED}
+menu.items.bg.color: #${C_SURFACE}
+menu.items.text.color: #${C_FG}
+menu.items.active.bg.color: #${C_ACCENT}
+menu.items.active.text.color: #${C_ON_ACCENT}
+border.width: 2

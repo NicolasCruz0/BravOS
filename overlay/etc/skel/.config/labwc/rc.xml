@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!-- BravOS - compositor labwc (equivalente al gestor de ventanas de Ash) -->
+<labwc_config>
+  <core>
+    <gap>0</gap>
+  </core>
+
+  <theme>
+    <name></name>
+    <cornerRadius>8</cornerRadius>
+    <font place="ActiveWindow"><name>Noto Sans</name><size>10</size><weight>Bold</weight></font>
+    <font place="MenuItem"><name>Noto Sans</name><size>10</size></font>
+  </theme>
+
+  <focus>
+    <followMouse>no</followMouse>
+  </focus>
+
+  <keyboard>
+    <default />
+    <!-- Teclas multimedia (RF-12) -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+" /></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" /></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" /></keybind>
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" /></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="brightnessctl set 5%+" /></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="brightnessctl set 5%-" /></keybind>
+    <keybind key="XF86Bluetooth"><action name="Execute" command="bravos-bluetooth-toggle" /></keybind>
+    <keybind key="XF86WLAN"><action name="Execute" command="bravos-wifi" /></keybind>
+    <!-- Atajos estilo ChromeOS -->
+    <!-- labwc 0.7.1 has no onRelease: a binding on Super alone would block every Super + key shortcut -->
+    <keybind key="W-a"><action name="Execute" command="bravos-apps" /></keybind>
+    <keybind key="A-F1"><action name="Execute" command="bravos-apps" /></keybind>
+    <keybind key="W-plus"><action name="Execute" command="bravos-zoom more" /></keybind>
+    <keybind key="W-equal"><action name="Execute" command="bravos-zoom more" /></keybind>
+    <keybind key="W-KP_Add"><action name="Execute" command="bravos-zoom more" /></keybind>
+    <keybind key="W-minus"><action name="Execute" command="bravos-zoom out" /></keybind>
+    <keybind key="W-KP_Subtract"><action name="Execute" command="bravos-zoom out" /></keybind>
+    <keybind key="W-0"><action name="Execute" command="bravos-zoom reset" /></keybind>
+    <keybind key="W-b"><action name="Execute" command="bravos-browser --new-window" /></keybind>
+    <keybind key="C-A-t"><action name="Execute" command="foot" /></keybind>
+    <keybind key="Print"><action name="Execute" command="bravos-screenshot full" /></keybind>
+    <keybind key="S-Print"><action name="Execute" command="bravos-screenshot area" /></keybind>
+    <keybind key="W-S-s"><action name="Execute" command="bravos-screenshot area" /></keybind>
+    <keybind key="W-space"><action name="Execute" command="bravos-assistant" /></keybind>
+    <keybind key="W-Escape"><action name="Execute" command="bravos-assistant stop" /></keybind>
+    <keybind key="W-S-r"><action name="Execute" command="bravos-record" /></keybind>
+    <keybind key="W-l"><action name="Execute" command="bravos-lock" /></keybind>
+    <keybind key="A-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="A-F4"><action name="Close" /></keybind>
+    <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
+  </keyboard>
+
+  <libinput>
+    <device category="default">
+      <naturalScroll>no</naturalScroll>
+      <tap>yes</tap>
+    </device>
+  </libinput>
+
+  <!-- Webcam while recording (bravos-record cam): small, always on top, bottom-right -->
+  <windowRules>
+    <windowRule identifier="bravos-webcam" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes">
+      <action name="ToggleAlwaysOnTop" />
+      <action name="MoveToEdge" direction="right" />
+      <action name="MoveToEdge" direction="down" />
+    </windowRule>
+  </windowRules>
+</labwc_config>

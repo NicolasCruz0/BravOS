@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=BravOS
+Description=BravOS boot screen: the owl and three pulsing dots
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/bravos
+ScriptFile=/usr/share/plymouth/themes/bravos/bravos.script

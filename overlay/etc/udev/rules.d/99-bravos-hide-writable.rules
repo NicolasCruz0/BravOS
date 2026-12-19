@@ -1,0 +1,2 @@
+# BravOS - hide the internal partition of the USB drive (saved changes) from Files and Disks
+ENV{ID_FS_LABEL}=="writable", ENV{UDISKS_IGNORE}="1"

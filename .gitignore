@@ -1,0 +1,22 @@
+# Build output: the root filesystem, the ISO and virtual machine disks are rebuilt with build.sh
+build/
+*.iso
+*.qcow2
+*.img
+*.fd
+# Packages and archives made for delivery
+*.zip
+*.tar*
+# Python and editor leftovers
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*~
+.DS_Store
+# Anything that should never be published by mistake
+*.key
+*.pem
+*.p12
+.env
+secrets/

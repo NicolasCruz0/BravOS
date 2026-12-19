@@ -1,0 +1,12 @@
+[Desktop Entry]
+Exec=bravos-displays
+Type=Application
+Categories=GTK;Settings;DesktopSettings;
+Icon=network.cycles.wdisplays
+
+Name=Displays
+GenericName=Displays configuration
+Comment=wlroots displays configuration
+Name[it]=Schermi
+GenericName[it]=Impostazioni degli schermi
+Comment[it]=Impostazioni degli schermi per wlroots
