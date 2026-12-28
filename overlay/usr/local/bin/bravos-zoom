@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - screen zoom (RF-20/RF-40): enlarges everything on screen, 100 % to 200 %.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # Usage: bravos-zoom in | out | reset | apply   (in cycles 100 -> 150 -> 200 -> 100)
 # Shortcuts: Super + plus, Super + minus, Super + 0. Kept between sessions.
 CFG="$HOME/.config/bravos"; mkdir -p "$CFG"

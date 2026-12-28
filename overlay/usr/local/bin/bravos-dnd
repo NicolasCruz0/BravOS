@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - Do not disturb (RF-39): hides notifications until turned off.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 if makoctl mode | grep -qx do-not-disturb; then
   makoctl mode -r do-not-disturb >/dev/null

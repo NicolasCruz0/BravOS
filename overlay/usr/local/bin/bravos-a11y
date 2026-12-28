@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - accessibility (RF-40): larger text, high contrast, screen zoom, on-screen keyboard.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # Larger text and high contrast apply to the bar, menus, terminal, notifications and apps.
 . /usr/local/lib/bravos/i18n.sh
 CFG="$HOME/.config/bravos"; mkdir -p "$CFG"

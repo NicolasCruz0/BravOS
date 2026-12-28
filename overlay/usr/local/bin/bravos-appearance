@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - Settings > Appearance: theme, wallpaper, accent colour, bar, icons, terminal.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 CFG="$HOME/.config/bravos"; A="$CFG/appearance"
 [ -f "$A" ] || { mkdir -p "$CFG"; cp /etc/skel/.config/bravos/appearance "$A"; }

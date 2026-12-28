@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - screen recording (RF-39): the whole screen, an area, or the screen with the
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # webcam in a corner; with no sound, the microphone or the computer's sound.
 # While recording, a red dot with the time shows in the bar: click it (or Super+Shift+R)
 # to stop. Videos go to the Videos folder.

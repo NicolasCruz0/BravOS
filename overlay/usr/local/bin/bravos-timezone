@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - choose the time zone (Settings > Time zone). Type a city to search
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # (Madrid, New_York, Mexico_City...). The clock keeps itself on time from the Internet.
 . /usr/local/lib/bravos/i18n.sh
 current=$(timedatectl show -p Timezone --value 2>/dev/null)

@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - checks that run on every push and pull request (and locally: tools/ci/check.sh).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 set -e
 cd "$(dirname "$0")/../.."
 fail=0

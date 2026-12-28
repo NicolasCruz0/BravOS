@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - power mode (RF-39): power saver, balanced or performance.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 avail=$(powerprofilesctl list 2>/dev/null | sed -n 's/^[* ] *\([a-z-]*\):$/\1/p')
 if [ -z "$avail" ]; then notify-send -a BravOS -i bravos "$T_POWERMODE" "$T_PM_NA"; exit 0; fi

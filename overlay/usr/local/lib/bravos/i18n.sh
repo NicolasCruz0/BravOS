@@ -1,4 +1,5 @@
 # BravOS - texts of the system's own menus and messages.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # English is the default; other languages override it according to $LANG.
 # To add a language: copy the "es" block, translate it and add the code to
 # bravos-language. Values must not contain double quotes.

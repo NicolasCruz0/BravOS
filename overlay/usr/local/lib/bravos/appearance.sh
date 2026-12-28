@@ -1,4 +1,5 @@
 # BravOS - read ~/.config/bravos/appearance safely (sourced by session scripts).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # The file is never run: only KEY=value lines for known keys, and only known values.
 bravos_read_appearance() {
   CFG="$HOME/.config/bravos"

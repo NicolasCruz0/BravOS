@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - apply Appearance/Accessibility changes to the running session.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 bravos-session-init
 pkill -x swaybg; swaybg -i "$(cat "$HOME/.config/bravos/wallpaper-current")" -m fill >/dev/null 2>&1 &
 makoctl reload 2>/dev/null

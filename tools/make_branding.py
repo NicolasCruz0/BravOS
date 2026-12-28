@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 """BravOS - generates every logo asset from tools/owl.svg (the owl symbol).
 Needs rsvg-convert, Pillow and the DM Sans font (for the "BravOS" lettering).
 Run from the project root: python3 tools/make_branding.py"""

@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - Wi-Fi network picker (RF-03), like ChromeOS quick settings
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 menu() { fuzzel --dmenu --prompt "$1 " --width 42 --lines 12; }
 

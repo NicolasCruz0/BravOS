@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - app launcher (RF-26): Linux apps (.deb and Flatpak), web apps installed
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # from Brave, Android apps and system apps, in one searchable list.
 . /usr/local/lib/bravos/i18n.sh
 # Make Flatpak apps visible even if the session did not read /etc/profile.d

@@ -1,5 +1,6 @@
 #!/bin/bash
 # BravOS - construye la ISO en vivo desde cero.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # Uso (como root, en Ubuntu 24.04):  sudo ./build.sh
 # Requiere: debootstrap squashfs-tools xorriso grub-pc-bin grub-common mtools
 set -euo pipefail

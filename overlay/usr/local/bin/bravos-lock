@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - lock screen in the theme colours; the ring is always shown so it is clear
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # that the password is expected.
 . /usr/local/lib/bravos/appearance.sh
 . "/usr/share/bravos/themes/${THEME:-bravos-dark}.theme" 2>/dev/null || . /usr/share/bravos/themes/bravos-dark.theme

@@ -1,3 +1,4 @@
+# BravOS Calamares branding — Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 ---
 componentName: bravos
 welcomeStyleCalamares: false
@@ -15,10 +16,10 @@ strings:
     versionedName:       BravOS 1.0
     shortVersionedName:  BravOS 1.0
     bootloaderEntryName: BravOS
-    productUrl:          ""
-    supportUrl:          ""
-    knownIssuesUrl:      ""
-    releaseNotesUrl:     ""
+    productUrl:          "https://github.com/NicolasCruz0/BravOS"
+    supportUrl:          "https://www.linkedin.com/in/nicolas-cruz00"
+    knownIssuesUrl:      "https://github.com/NicolasCruz0/BravOS/issues"
+    releaseNotesUrl:     "https://github.com/NicolasCruz0/BravOS/releases"
     donateUrl:           ""
 images:
     productLogo:         "logo.png"

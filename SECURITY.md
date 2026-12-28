@@ -31,3 +31,7 @@ Each release publishes `SHA256SUMS` for the ISO. Check it before writing the USB
 ```sh
 sha256sum -c SHA256SUMS
 ```
+
+## Maintainer
+
+BravOS is developed and maintained by **Nicolas Cruz** ([LinkedIn](https://www.linkedin.com/in/nicolas-cruz00)).

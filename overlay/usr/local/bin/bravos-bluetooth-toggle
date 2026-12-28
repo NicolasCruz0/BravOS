@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - turn Bluetooth on or off (RF-05)
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 if timeout 3 bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
   bluetoothctl power off >/dev/null && notify-send -a BravOS -i bravos "$T_BT_OFF"

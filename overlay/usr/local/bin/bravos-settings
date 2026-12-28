@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - Settings (RF-15): every system setting in one place, with submenus (›).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 CFG="$HOME/.config/bravos"; mkdir -p "$CFG"
 
@@ -85,6 +86,7 @@ case "$choice" in
         brave=$(brave-browser --version 2>/dev/null | awk '{print $3}')
         notify-send -a BravOS -i bravos "$NAME $VERSION" "$T_BASE: $BASE
 $T_KERNEL: $(uname -r)
-Brave: ${brave:-$T_NOT_INSTALLED}" ;;
+Brave: ${brave:-$T_NOT_INSTALLED}
+$AUTHOR · $AUTHOR_URL" ;;
     esac ;;
 esac

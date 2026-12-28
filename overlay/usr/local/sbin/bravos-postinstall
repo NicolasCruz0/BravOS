@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - runs inside the newly installed system (Calamares, before the boot loader).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 u=$(getent passwd 1000 | cut -d: -f1)
 
 # Nothing of the live USB is needed any more

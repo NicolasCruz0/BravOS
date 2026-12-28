@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - activa las apps Android (RF-28 a RF-30), sin terminal.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 #  1. Instala Waydroid y Android si faltan (pide permiso de administrador)
 #  2. Arranca Android en modo multiventana (cada app en su ventana)
 #  3. Instala F-Droid como tienda de apps Android

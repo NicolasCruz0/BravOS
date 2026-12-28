@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - instala Waydroid (Android en contenedor) y descarga Android (RF-28).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # Se ejecuta como root (lo lanza bravos-android con pkexec). Necesita Internet.
 set -e
 . /usr/local/lib/bravos/fetch-key.sh

@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - tareas del primer arranque con Internet:
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 #  1. Añade Flathub como origen de apps Linux (RF-23)
 #  2. Instala Brave desde su repositorio oficial (RF-01)
 # Después, ambos se actualizan solos (unattended-upgrades y bravos-flatpak-update.timer).

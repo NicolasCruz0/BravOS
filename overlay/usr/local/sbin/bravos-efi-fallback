@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - UEFI fallback path (EFI/BOOT/BOOTX64.EFI) so the disk also boots on
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # computers that forget their boot entries. Keeps Secure Boot (shim) when present.
 E=/boot/efi/EFI
 [ -d "$E/ubuntu" ] || exit 0

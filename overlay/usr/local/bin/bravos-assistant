@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 """BravOS Assistant (RF-56): an AI that sees the screen and uses the computer for you,
 in the spirit of OpenAI's Skydive, powered by Claude (Anthropic API, computer use).
 

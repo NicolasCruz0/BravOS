@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - opens the disk installer (only from the live USB).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 grep -qw "boot=casper" /proc/cmdline || exit 0
 # Do not lock the screen or blank it while installing (it can take a long time)
 pkill -STOP -x swayidle 2>/dev/null

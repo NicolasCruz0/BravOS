@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - Settings › Assistant (RF-56): Claude API key, model, Antigravity CLI.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 CFG="$HOME/.config/bravos"; mkdir -p "$CFG"; chmod 700 "$CFG"
 KEY="$CFG/assistant.key"; CONF="$CFG/assistant.conf"

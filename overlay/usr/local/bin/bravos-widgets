@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 """BravOS widgets (RF-52): clock, calendar and performance on the desktop, and the
 calendar that opens when the time in the bar is clicked.
 

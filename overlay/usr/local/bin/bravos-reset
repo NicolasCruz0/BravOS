@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - reset to factory settings (RF-38), like ChromeOS Powerwash.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # Only for a USB drive that saves changes: it marks the reset and restarts; at the
 # next boot, before the system starts, everything saved on the USB is deleted
 # (initramfs script casper-premount/30bravos_reset).

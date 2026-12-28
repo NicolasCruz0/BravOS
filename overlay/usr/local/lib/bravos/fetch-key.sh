@@ -1,4 +1,5 @@
 # BravOS - download an apt repository signing key safely (sourced by root scripts).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # bravos_fetch_key NAME URL DEST
 #  - HTTPS only, TLS 1.2 or newer, time limit;
 #  - the file must be an OpenPGP key;

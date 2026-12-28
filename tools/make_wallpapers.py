@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 """BravOS - generates the bundled wallpapers (one per theme): sky gradient, sun and
 layered mountains in the theme's palette. Original artwork, no third-party images.
 Usage: python3 tools/make_wallpapers.py overlay/usr/share/backgrounds/bravos"""

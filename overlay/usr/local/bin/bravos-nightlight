@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - night light (RF-39): warmer screen from 20:00 to 07:00, like ChromeOS.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 #   bravos-nightlight toggle    turn on/off (remembered)
 #   bravos-nightlight restore   at login: start it again if it was on
 . /usr/local/lib/bravos/i18n.sh

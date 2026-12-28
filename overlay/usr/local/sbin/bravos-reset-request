@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - marks the factory reset for the next boot (run as root by bravos-reset).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 mkdir -p /var/lib/bravos
 date > /var/lib/bravos/reset-requested
 sync

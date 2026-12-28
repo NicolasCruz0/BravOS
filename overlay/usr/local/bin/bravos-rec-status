@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - bar indicator (custom/rec): red dot with the recording time, hidden otherwise.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # Idle cost: one file test per second, no other programs started.
 . /usr/local/lib/bravos/i18n.sh
 RUN=${XDG_RUNTIME_DIR:-/tmp}

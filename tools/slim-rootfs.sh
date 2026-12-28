@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - remove from an existing root filesystem the files that
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # etc/dpkg/dpkg.cfg.d/bravos-slim excludes (dpkg only applies it to new installs).
 # Usage: tools/slim-rootfs.sh <rootfs>
 set -e

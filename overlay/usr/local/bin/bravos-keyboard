@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - change the keyboard layout (RF-13). Applies immediately.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 
 choice=$(printf "%s\n" \

@@ -4,6 +4,8 @@
 
 # BravOS
 
+> Creado por **Nicolas Cruz** — [LinkedIn](https://www.linkedin.com/in/nicolas-cruz00) · [GitHub](https://github.com/NicolasCruz0/BravOS)
+
 Sistema operativo ligero que arranca directamente en Brave, al estilo de ChromeOS Flex.
 Instala apps Linux (Flathub y repositorios de Ubuntu), apps web desde Brave y apps Android
 (Waydroid), e incluye terminal. **Viene en inglés** y se cambia a español, francés, alemán,
@@ -327,3 +329,9 @@ con Internet). También emparejar Bluetooth real, brillo, batería y suspensión
 un portátil real) y el instalador en disco (fase 2).
 
 Nota: en máquinas virtuales sin GPU el sistema usa renderizado por software automáticamente.
+
+## Autor
+
+**Nicolas Cruz**
+- LinkedIn: https://www.linkedin.com/in/nicolas-cruz00
+- GitHub: https://github.com/NicolasCruz0/BravOS

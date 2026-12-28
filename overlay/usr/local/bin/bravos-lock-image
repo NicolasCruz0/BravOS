@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 """BravOS - lock-screen picture: the wallpaper, sized to the screen, with the owl just
 above swaylock's unlock ring. Usage: bravos-lock-image <wallpaper> <background hex>
 Writes ~/.cache/bravos/lock.png"""

@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - opens Brave. With --session it keeps Brave always open (like Chrome on ChromeOS).
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 . /usr/local/lib/bravos/i18n.sh
 BRAVE=/usr/bin/brave-browser
 # Brave's interface language follows the system language (en-US, es-ES, pt-BR...)

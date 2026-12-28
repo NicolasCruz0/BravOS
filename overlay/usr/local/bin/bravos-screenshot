@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - screenshots. Saved in Pictures/Screenshots and copied to the clipboard.
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 #   bravos-screenshot full    whole screen            (Print)
 #   bravos-screenshot area    drag to choose an area  (Shift+Print, Super+Shift+S)
 #   bravos-screenshot delay   whole screen in 5 seconds

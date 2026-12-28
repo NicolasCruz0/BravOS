@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - change the system language (RNF-08). Saved in ~/.config/bravos/locale
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # and applied at the next login: bar, menus, apps and Brave.
 . /usr/local/lib/bravos/i18n.sh
 

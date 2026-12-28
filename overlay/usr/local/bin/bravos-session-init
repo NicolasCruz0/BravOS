@@ -1,5 +1,6 @@
 #!/bin/sh
 # BravOS - writes the bar, menus, terminal, notifications and window colours in the
+# Author: Nicolas Cruz (https://www.linkedin.com/in/nicolas-cruz00)
 # user's language and theme. Runs at login and whenever Appearance or Accessibility
 # changes (templates in /usr/share/bravos/templates, themes in /usr/share/bravos/themes).
 . /usr/local/lib/bravos/i18n.sh
